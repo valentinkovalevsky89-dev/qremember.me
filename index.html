@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QRemembr.me — Partnerský program</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --black: #0e0e0e; --white: #f8f5f0; --gold: #c9a84c;
+    --gold-light: rgba(201,168,76,0.15); --line: rgba(201,168,76,0.2); --card-bg: #151515;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--black); color: var(--white); font-family: 'DM Sans', sans-serif; font-weight: 300; overflow-x: hidden; }
+  body::after { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events:none; z-index:999; }
+
+  nav { position:fixed; top:0; left:0; right:0; z-index:100; padding:18px 40px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(180deg,rgba(14,14,14,0.97) 0%,transparent 100%); backdrop-filter:blur(8px); }
+  .nav-logo { font-family:'Playfair Display',serif; font-size:18px; color:var(--white); }
+  .nav-logo .q-char { font-family:'DM Sans',sans-serif; font-weight:400; letter-spacing:-0.5px; }
+  .nav-logo span { color:var(--gold); font-style:italic; }
+  .q-fix { font-family:'DM Sans',sans-serif; font-style:normal; font-weight:500; letter-spacing:0.5px; }
+  .nav-right { display:flex; align-items:center; gap:16px; }
+  .lang-switcher { display:flex; gap:4px; }
+  .lang-btn { background:transparent; border:1px solid rgba(201,168,76,0.2); color:rgba(248,245,240,0.4); padding:5px 10px; font-size:11px; letter-spacing:1px; border-radius:2px; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; }
+  .lang-btn:hover { color:var(--white); border-color:rgba(201,168,76,0.5); }
+  .lang-btn.active { background:var(--gold-light); border-color:var(--gold); color:var(--gold); }
+  .nav-cta { background:var(--gold); color:var(--black); padding:10px 24px; font-size:13px; font-weight:500; border-radius:2px; text-decoration:none; transition:opacity 0.2s; border:none; cursor:pointer; font-family:'DM Sans',sans-serif; }
+  .nav-cta:hover { opacity:0.85; }
+  .nav-demo-btn { background:transparent; border:1px solid rgba(201,168,76,0.25); color:rgba(248,245,240,0.45); padding:9px 16px; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; border-radius:2px; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; display:flex; align-items:center; gap:6px; text-decoration:none; }
+  .nav-demo-btn:hover { border-color:rgba(201,168,76,0.5); color:var(--gold); }
+  /* Demo mode: hide earnings + capture form */
+  body.demo-mode .earnings-section,
+  body.demo-mode #lead-form-wrap { display:none !important; }
+  /* Floating demo button */
+  .float-demo { position:fixed; bottom:28px; right:28px; z-index:500; background:var(--gold); color:var(--black); border:none; padding:14px 22px; font-size:13px; font-weight:500; font-family:'DM Sans',sans-serif; border-radius:2px; cursor:pointer; box-shadow:0 8px 32px rgba(201,168,76,0.3),0 2px 8px rgba(0,0,0,0.4); display:flex; align-items:center; gap:10px; transition:opacity 0.2s, transform 0.2s; }
+  .float-demo:hover { opacity:0.9; transform:translateY(-1px); }
+  .float-demo svg { flex-shrink:0; }
+
+  .hero { min-height:100vh; display:flex; align-items:center; padding:120px 40px 80px; position:relative; overflow:hidden; }
+  .hero-bg { position:absolute; inset:0; background:radial-gradient(ellipse 50% 70% at 70% 50%,rgba(201,168,76,0.06) 0%,transparent 60%),radial-gradient(ellipse 30% 40% at 20% 80%,rgba(201,168,76,0.04) 0%,transparent 50%); }
+  .hero-grid { max-width:1100px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; position:relative; z-index:1; width:100%; }
+  .hero-tag { display:inline-flex; align-items:center; gap:8px; background:var(--gold-light); border:1px solid var(--line); padding:6px 14px; border-radius:2px; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); margin-bottom:28px; opacity:0; animation:fadeUp 0.8s 0.2s forwards; }
+  .hero-tag::before { content:''; width:6px; height:6px; background:var(--gold); border-radius:50%; animation:pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .hero-title { font-family:'Playfair Display',serif; font-size:clamp(34px,4vw,54px); font-weight:400; line-height:1.1; margin-bottom:24px; opacity:0; animation:fadeUp 0.8s 0.4s forwards; }
+  .hero-title em { font-style:italic; color:var(--gold); }
+  .hero-desc { font-size:16px; line-height:1.7; color:rgba(248,245,240,0.6); margin-bottom:40px; opacity:0; animation:fadeUp 0.8s 0.6s forwards; }
+  .hero-actions { display:flex; gap:16px; align-items:center; opacity:0; animation:fadeUp 0.8s 0.8s forwards; }
+  .btn-primary { background:var(--gold); color:var(--black); padding:14px 32px; font-size:14px; font-weight:500; border-radius:2px; text-decoration:none; transition:opacity 0.2s; display:inline-block; }
+  .btn-primary:hover { opacity:0.85; }
+  .btn-secondary { color:rgba(248,245,240,0.5); font-size:14px; text-decoration:none; display:flex; align-items:center; gap:8px; transition:color 0.2s; }
+  .btn-secondary:hover { color:var(--white); }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+  .hero-visual { display:flex; justify-content:center; opacity:0; animation:fadeUp 0.8s 0.5s forwards; }
+  .phone-frame { width:255px; background:#1a1a1a; border-radius:32px; border:1px solid rgba(255,255,255,0.08); overflow:hidden; box-shadow:0 40px 80px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.04); }
+  .phone-notch { width:80px; height:24px; background:#0e0e0e; border-radius:0 0 16px 16px; margin:0 auto; }
+  .phone-screen { background:#f5f0e8; padding:0 0 24px; }
+  .phone-hero-dark { background:linear-gradient(180deg,#1a1612 0%,#2a2118 70%,#f5f0e8 100%); padding:20px 16px 32px; text-align:center; }
+  .phone-name { font-family:'Playfair Display',serif; font-size:20px; color:#f5f0e8; line-height:1.2; }
+  .phone-name em { color:#c9a84c; font-style:italic; }
+  .phone-dates { font-size:9px; letter-spacing:2px; color:#c9a84c; margin-bottom:12px; text-transform:uppercase; }
+  .phone-candle { width:1px; height:28px; background:linear-gradient(180deg,#c9a84c,rgba(201,168,76,0.2)); margin:0 auto 12px; position:relative; }
+  .phone-candle::before { content:''; position:absolute; top:-5px; left:50%; transform:translateX(-50%); width:4px; height:6px; background:radial-gradient(#fff8e0,#c9a84c); border-radius:50% 50% 30% 30%; }
+  .phone-bio { padding:12px 16px; font-size:10px; line-height:1.6; color:#6b6055; font-family:'Playfair Display',serif; font-style:italic; }
+  .phone-section { padding:8px 16px; }
+  .phone-label { font-size:8px; letter-spacing:2px; text-transform:uppercase; color:#c9a84c; margin-bottom:6px; }
+  .phone-photos { display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; }
+  .phone-photo { aspect-ratio:1; background:linear-gradient(135deg,#c8bfaf,#a89880); border-radius:2px; display:flex; align-items:center; justify-content:center; font-size:10px; color:rgba(255,255,255,0.3); }
+  .phone-qr-badge { margin:12px 16px 0; background:#1a1612; border-radius:4px; padding:8px 12px; display:flex; align-items:center; gap:8px; }
+  .phone-qr-icon { width:28px; height:28px; background:var(--gold-light); border:1px solid rgba(201,168,76,0.3); border-radius:4px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:2px; padding:4px; }
+  .qr-cell { background:#c9a84c; border-radius:1px; }
+  .phone-qr-text { font-size:8px; color:rgba(248,245,240,0.5); line-height:1.4; }
+  .phone-qr-text strong { display:block; color:#f5f0e8; font-size:9px; }
+
+  .section { padding:100px 40px; max-width:1100px; margin:0 auto; }
+  .section-tag { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:16px; }
+  .section-title { font-family:'Playfair Display',serif; font-size:clamp(28px,3vw,42px); font-weight:400; line-height:1.2; margin-bottom:60px; }
+  .section-title em { font-style:italic; color:var(--gold); }
+
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+  .step { background:var(--card-bg); padding:40px 32px; transition:background 0.3s; position:relative; overflow:hidden; }
+  .step:hover { background:#1a1a1a; }
+  .step::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:var(--line); transform:scaleX(0); transition:transform 0.3s; }
+  .step:hover::before { transform:scaleX(1); }
+  .step-num { font-family:'Playfair Display',serif; font-size:48px; font-style:italic; color:rgba(201,168,76,0.15); line-height:1; margin-bottom:20px; }
+  .step-title { font-size:16px; font-weight:500; margin-bottom:12px; }
+  .step-desc { font-size:14px; line-height:1.7; color:rgba(248,245,240,0.5); }
+
+  .earnings-section { background:var(--card-bg); border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:100px 40px; }
+  .earnings-inner { max-width:1100px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
+  .earnings-table { border:1px solid var(--line); border-radius:4px; overflow:hidden; }
+  .earnings-row { display:grid; grid-template-columns:1fr auto; padding:16px 24px; border-bottom:1px solid var(--line); align-items:center; transition:background 0.2s; }
+  .earnings-row:last-child { border-bottom:none; }
+  .earnings-row:hover { background:rgba(201,168,76,0.05); }
+  .earnings-row.header { background:rgba(201,168,76,0.08); font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); }
+  .earnings-label { font-size:14px; color:rgba(248,245,240,0.7); }
+  .earnings-value { font-size:14px; font-weight:500; }
+  .earnings-value.highlight { color:var(--gold); font-size:18px; }
+  .big-number { font-family:'Playfair Display',serif; font-size:64px; font-style:italic; color:var(--gold); line-height:1; margin-bottom:8px; }
+  .big-label { font-size:13px; color:rgba(248,245,240,0.4); letter-spacing:1px; }
+  .earnings-note { margin-top:24px; font-size:14px; line-height:1.7; color:rgba(248,245,240,0.5); }
+
+  /* Calculator */
+  .calc-wrap { background:#111; border:1px solid var(--line); border-radius:4px; padding:28px; }
+  .calc-header { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
+  .calc-label { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:rgba(248,245,240,0.35); }
+  .calc-orders-val { font-family:'Playfair Display',serif; font-size:32px; font-style:italic; color:var(--gold); line-height:1; }
+  .calc-slider-wrap { position:relative; margin-bottom:6px; }
+  .calc-slider { -webkit-appearance:none; appearance:none; width:100%; height:2px; background:rgba(201,168,76,0.15); border-radius:1px; outline:none; cursor:pointer; position:relative; z-index:2; }
+  .calc-slider::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:var(--gold); cursor:pointer; box-shadow:0 0 0 3px rgba(201,168,76,0.15); transition:box-shadow 0.2s; }
+  .calc-slider::-webkit-slider-thumb:hover { box-shadow:0 0 0 5px rgba(201,168,76,0.2); }
+  .calc-slider::-moz-range-thumb { width:18px; height:18px; border-radius:50%; background:var(--gold); cursor:pointer; border:none; }
+  .calc-slider-track-fill { position:absolute; top:50%; left:0; height:2px; background:var(--gold); border-radius:1px; transform:translateY(-50%); pointer-events:none; z-index:1; transition:width 0.1s; }
+  .calc-marks { display:flex; justify-content:space-between; font-size:10px; color:rgba(248,245,240,0.2); margin-bottom:24px; letter-spacing:0.5px; }
+  .calc-result-single { background:rgba(201,168,76,0.08); border:1px solid rgba(201,168,76,0.25); border-radius:2px; padding:20px 24px; text-align:center; margin-bottom:16px; }
+  .calc-result-label { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:rgba(248,245,240,0.3); margin-bottom:6px; }
+  .calc-result-amount { font-family:'Playfair Display',serif; font-size:36px; font-style:italic; color:var(--gold); line-height:1; transition:all 0.2s; }
+  .calc-result-sub { font-size:11px; color:rgba(248,245,240,0.25); margin-top:4px; }
+  .calc-note { font-size:11px; color:rgba(248,245,240,0.2); line-height:1.6; text-align:center; }
+
+  /* Demo section — outer wrapper on the landing */
+  .demo-section { padding:100px 0; text-align:center; }
+  .demo-section-inner { max-width:1100px; margin:0 auto; padding:0 40px; }
+  .demo-bar { background:#111; padding:12px 20px; display:flex; align-items:center; gap:8px; border-bottom:1px solid rgba(201,168,76,0.12); }
+  .demo-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+  .demo-url { flex:1; background:#0a0a0a; border-radius:4px; padding:6px 12px; font-size:12px; color:rgba(248,245,240,0.3); text-align:left; font-family:'DM Sans',sans-serif; }
+
+  /* Full-width memorial frame */
+  .demo-frame { margin-top:48px; border:1px solid var(--line); border-radius:4px; overflow:hidden; background:#0e0e0e; }
+
+  /* ── Memorial page styles (all prefixed mem-) ── */
+  .mem { background:#0e0e0e; color:#f0ece4; font-family:'DM Sans',sans-serif; font-weight:300; }
+
+  /* Hero */
+  .mem-hero { position:relative; min-height:480px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:60px 24px 48px; overflow:hidden; }
+  .mem-hero-bg { position:absolute; inset:0; background:radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,168,76,0.08) 0%, transparent 65%), linear-gradient(180deg,#111 0%,#0e0e0e 100%); }
+  .mem-hero-bg::after { content:''; position:absolute; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E"); pointer-events:none; }
+  .mem-candle-wrap { position:relative; z-index:1; margin-bottom:24px; }
+  .mem-candle { width:2px; height:48px; background:linear-gradient(180deg,#c9a84c,rgba(201,168,76,0.1)); margin:0 auto; position:relative; }
+  .mem-candle::before { content:''; position:absolute; top:-8px; left:50%; transform:translateX(-50%); width:6px; height:9px; background:radial-gradient(#fffbe0 30%,#f5c842 60%,rgba(201,168,76,0)); border-radius:50% 50% 30% 30%; animation:memFlicker 1.8s ease-in-out infinite; }
+  .mem-candle::after { content:''; position:absolute; top:-14px; left:50%; transform:translateX(-50%); width:12px; height:14px; background:radial-gradient(rgba(201,168,76,0.35) 30%, transparent 70%); border-radius:50%; animation:memFlicker 1.8s ease-in-out infinite reverse; }
+  @keyframes memFlicker { 0%,100%{opacity:1;transform:translateX(-50%) scale(1)} 50%{opacity:0.75;transform:translateX(-50%) scale(0.92)} }
+  .mem-dates { position:relative; z-index:1; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:#c9a84c; margin-bottom:16px; }
+  .mem-name { position:relative; z-index:1; font-family:'Playfair Display',serif; font-size:clamp(36px,6vw,64px); font-weight:400; line-height:1.05; margin-bottom:8px; text-align:center; }
+  .mem-name em { color:#c9a84c; font-style:italic; }
+  .mem-tagline { position:relative; z-index:1; font-size:13px; color:rgba(240,236,228,0.4); letter-spacing:1px; margin-bottom:32px; }
+  .mem-nav { position:relative; z-index:1; display:flex; gap:0; border:1px solid rgba(201,168,76,0.2); border-radius:2px; overflow:hidden; flex-wrap:wrap; }
+  .mem-nav-btn { background:transparent; border:none; color:rgba(240,236,228,0.45); padding:9px 18px; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; border-right:1px solid rgba(201,168,76,0.15); }
+  .mem-nav-btn:last-child { border-right:none; }
+  .mem-nav-btn:hover, .mem-nav-btn.active { background:rgba(201,168,76,0.1); color:#c9a84c; }
+
+  /* Sections shared */
+  .mem-section { padding:56px 40px; border-top:1px solid rgba(201,168,76,0.1); }
+  .mem-section-tag { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:#c9a84c; margin-bottom:12px; }
+  .mem-section-title { font-family:'Playfair Display',serif; font-size:28px; font-weight:400; margin-bottom:32px; }
+  .mem-section-title em { font-style:italic; color:#c9a84c; }
+  @media(max-width:600px){ .mem-section { padding:40px 20px; } .mem-nav-btn { padding:8px 12px; font-size:11px; } }
+
+  /* Gallery */
+  .mem-gallery { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
+  .mem-gallery-big { grid-column:span 2; }
+  .mem-photo { aspect-ratio:1; border-radius:2px; overflow:hidden; position:relative; cursor:pointer; }
+  .mem-gallery-big .mem-photo { aspect-ratio:auto; height:100%; }
+  .mem-photo-img { width:100%; height:100%; object-fit:cover; transition:transform 0.4s; }
+  .mem-photo:hover .mem-photo-img { transform:scale(1.04); }
+  .mem-photo-overlay { position:absolute; inset:0; background:rgba(14,14,14,0); transition:background 0.3s; display:flex; align-items:flex-end; padding:12px; }
+  .mem-photo:hover .mem-photo-overlay { background:rgba(14,14,14,0.3); }
+  .mem-photo-caption { font-size:11px; color:rgba(240,236,228,0.8); opacity:0; transition:opacity 0.3s; }
+  .mem-photo:hover .mem-photo-caption { opacity:1; }
+  /* Fake photos using CSS art */
+  .mem-img-1 { background:linear-gradient(135deg,#2a2018 0%,#3d3020 40%,#1e1810 100%); }
+  .mem-img-2 { background:linear-gradient(160deg,#1a1a2e 0%,#16213e 50%,#0f1923 100%); }
+  .mem-img-3 { background:linear-gradient(135deg,#2d2418 0%,#4a3820 50%,#2a2018 100%); }
+  .mem-img-4 { background:linear-gradient(120deg,#1e2a1e 0%,#2a3a22 50%,#1a2418 100%); }
+  .mem-img-5 { background:linear-gradient(150deg,#28201a 0%,#3a2c1e 50%,#221a14 100%); }
+  .mem-img-silhouette { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+  .mem-img-silhouette svg { opacity:0.18; }
+  .mem-gallery-count { margin-top:12px; font-size:12px; color:rgba(240,236,228,0.3); text-align:right; letter-spacing:1px; }
+
+  /* Bio */
+  .mem-bio-text { font-family:'Playfair Display',serif; font-size:17px; line-height:1.85; color:rgba(240,236,228,0.75); font-style:italic; border-left:2px solid #c9a84c; padding-left:24px; margin-bottom:32px; }
+  .mem-timeline { display:flex; flex-direction:column; gap:0; }
+  .mem-tl-item { display:grid; grid-template-columns:80px 1fr; gap:20px; padding:16px 0; border-bottom:1px solid rgba(201,168,76,0.08); }
+  .mem-tl-item:last-child { border-bottom:none; }
+  .mem-tl-year { font-family:'Playfair Display',serif; font-size:15px; color:#c9a84c; font-style:italic; padding-top:2px; }
+  .mem-tl-desc { font-size:14px; color:rgba(240,236,228,0.6); line-height:1.6; }
+  .mem-tl-title { font-size:14px; font-weight:500; color:rgba(240,236,228,0.85); margin-bottom:4px; }
+
+  /* Music */
+  .mem-tracks { display:flex; flex-direction:column; gap:2px; }
+  .mem-track { display:flex; align-items:center; gap:16px; padding:14px 16px; background:#151515; border-radius:2px; cursor:pointer; transition:background 0.2s; }
+  .mem-track:hover { background:#1c1c1c; }
+  .mem-track.playing { background:rgba(201,168,76,0.08); }
+  .mem-track-btn { width:36px; height:36px; background:rgba(201,168,76,0.12); border:1px solid rgba(201,168,76,0.25); border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.2s; }
+  .mem-track:hover .mem-track-btn, .mem-track.playing .mem-track-btn { background:rgba(201,168,76,0.2); border-color:rgba(201,168,76,0.5); }
+  .mem-track-info { flex:1; min-width:0; }
+  .mem-track-title { font-size:14px; font-weight:500; color:rgba(240,236,228,0.85); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mem-track-artist { font-size:12px; color:rgba(240,236,228,0.35); margin-top:2px; }
+  .mem-track-dur { font-size:12px; color:rgba(240,236,228,0.25); flex-shrink:0; font-variant-numeric:tabular-nums; }
+  .mem-track-bar { height:2px; background:rgba(201,168,76,0.1); border-radius:1px; margin-top:8px; overflow:hidden; display:none; }
+  .mem-track.playing .mem-track-bar { display:block; }
+  .mem-track-progress { height:100%; width:35%; background:#c9a84c; border-radius:1px; animation:memProgress 8s linear infinite; }
+  @keyframes memProgress { from{width:0%} to{width:100%} }
+
+  /* Condolences */
+  .mem-condolences { display:flex; flex-direction:column; gap:2px; margin-bottom:28px; }
+  .mem-condolence { background:#151515; border-radius:2px; padding:20px; }
+  .mem-condolence-header { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+  .mem-avatar { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,rgba(201,168,76,0.25),rgba(201,168,76,0.08)); border:1px solid rgba(201,168,76,0.2); display:flex; align-items:center; justify-content:center; font-family:'Playfair Display',serif; font-size:14px; color:#c9a84c; flex-shrink:0; }
+  .mem-cond-name { font-size:14px; font-weight:500; color:rgba(240,236,228,0.8); }
+  .mem-cond-date { font-size:11px; color:rgba(240,236,228,0.25); margin-top:2px; }
+  .mem-cond-text { font-size:14px; line-height:1.7; color:rgba(240,236,228,0.55); font-style:italic; }
+  .mem-cond-candle { display:flex; align-items:center; gap:6px; margin-top:10px; font-size:11px; color:rgba(201,168,76,0.5); letter-spacing:1px; }
+  .mem-candle-icon { width:12px; height:16px; position:relative; }
+  .mem-candle-icon::before { content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:3px; height:12px; background:rgba(201,168,76,0.4); }
+  .mem-candle-icon::after { content:''; position:absolute; top:0; left:50%; transform:translateX(-50%); width:4px; height:5px; background:rgba(201,168,76,0.7); border-radius:50% 50% 30% 30%; }
+
+  /* Moderation notice */
+  .mem-mod-notice { background:rgba(201,168,76,0.06); border:1px solid rgba(201,168,76,0.15); border-radius:2px; padding:14px 18px; margin-bottom:20px; display:flex; align-items:flex-start; gap:12px; }
+  .mem-mod-icon { color:#c9a84c; font-size:14px; flex-shrink:0; margin-top:1px; }
+  .mem-mod-text { font-size:12px; color:rgba(240,236,228,0.4); line-height:1.6; }
+  .mem-mod-text strong { color:rgba(240,236,228,0.65); display:block; margin-bottom:2px; font-size:13px; }
+
+  /* Leave condolence form */
+  .mem-leave-form { background:#111; border:1px solid rgba(201,168,76,0.15); border-radius:2px; padding:28px; }
+  .mem-leave-title { font-family:'Playfair Display',serif; font-size:18px; font-weight:400; margin-bottom:20px; }
+  .mem-leave-title em { color:#c9a84c; font-style:italic; }
+  .mem-form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  .mem-form-field { display:flex; flex-direction:column; gap:6px; }
+  .mem-form-field.full { grid-column:1/-1; }
+  .mem-label { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:rgba(240,236,228,0.3); }
+  .mem-input { background:#0a0a0a; border:1px solid rgba(201,168,76,0.15); border-radius:2px; padding:11px 14px; font-size:14px; color:#f0ece4; font-family:'DM Sans',sans-serif; font-weight:300; outline:none; transition:border-color 0.2s; }
+  .mem-input::placeholder { color:rgba(240,236,228,0.18); }
+  .mem-input:focus { border-color:rgba(201,168,76,0.45); }
+  .mem-textarea { resize:vertical; min-height:90px; line-height:1.6; }
+  .mem-form-actions { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:16px; }
+  .mem-btn-submit { background:#c9a84c; color:#0e0e0e; border:none; padding:12px 28px; font-size:13px; font-weight:500; font-family:'DM Sans',sans-serif; border-radius:2px; cursor:pointer; transition:opacity 0.2s; }
+  .mem-btn-submit:hover { opacity:0.85; }
+  .mem-btn-candle { background:transparent; border:1px solid rgba(201,168,76,0.25); color:rgba(240,236,228,0.5); padding:12px 18px; font-size:12px; font-family:'DM Sans',sans-serif; border-radius:2px; cursor:pointer; display:flex; align-items:center; gap:8px; transition:all 0.2s; }
+  .mem-btn-candle:hover { border-color:rgba(201,168,76,0.5); color:#c9a84c; }
+  .mem-upload-btn { background:transparent; border:1px solid rgba(201,168,76,0.15); color:rgba(240,236,228,0.3); padding:11px 14px; font-size:12px; font-family:'DM Sans',sans-serif; border-radius:2px; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.2s; }
+  .mem-upload-btn:hover { border-color:rgba(201,168,76,0.3); color:rgba(240,236,228,0.5); }
+  .mem-filter-warning { display:none; font-size:12px; color:#e07050; padding:8px 12px; background:rgba(224,112,80,0.08); border-radius:2px; margin-top:8px; }
+
+  /* Share bar */
+  .mem-share { padding:24px 40px; border-top:1px solid rgba(201,168,76,0.1); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; background:#0a0a0a; }
+  .mem-share-left { font-size:12px; color:rgba(240,236,228,0.3); letter-spacing:1px; }
+  .mem-share-btns { display:flex; gap:8px; }
+  .mem-share-btn { background:transparent; border:1px solid rgba(201,168,76,0.15); color:rgba(240,236,228,0.4); padding:8px 16px; font-size:11px; letter-spacing:1px; text-transform:uppercase; border-radius:2px; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; }
+  .mem-share-btn:hover { border-color:rgba(201,168,76,0.4); color:#c9a84c; }
+  @media(max-width:600px) { .mem-form-row{grid-template-columns:1fr;} .mem-gallery{grid-template-columns:1fr 1fr;} .mem-gallery-big{grid-column:span 2;} .mem-share{padding:20px;} }
+
+  .contact-section { background:linear-gradient(135deg,#0e0e0e 0%,#151510 100%); border-top:1px solid var(--line); padding:100px 40px; text-align:center; position:relative; overflow:hidden; }
+  .contact-section::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 60% 50% at 50% 100%,rgba(201,168,76,0.08) 0%,transparent 60%); }
+  .contact-inner { max-width:560px; margin:0 auto; position:relative; z-index:1; }
+  .contact-title { font-family:'Playfair Display',serif; font-size:clamp(32px,4vw,52px); font-weight:400; line-height:1.2; margin-bottom:16px; }
+  .contact-title em { font-style:italic; color:var(--gold); }
+  .contact-desc { font-size:16px; color:rgba(248,245,240,0.5); line-height:1.7; margin-bottom:48px; }
+  .contact-card { background:var(--card-bg); border:1px solid var(--line); border-radius:4px; padding:40px; text-align:left; }
+  .contact-name { font-family:'Playfair Display',serif; font-size:24px; margin-bottom:4px; }
+  .contact-role { font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); margin-bottom:32px; }
+  .contact-item { display:flex; align-items:center; gap:16px; padding:16px 0; border-bottom:1px solid var(--line); }
+  .contact-item:last-child { border-bottom:none; }
+  .contact-icon { width:40px; height:40px; background:var(--gold-light); border:1px solid var(--line); border-radius:2px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+  .contact-detail-label { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:rgba(248,245,240,0.3); margin-bottom:4px; }
+  .contact-detail-value { font-size:16px; font-weight:500; }
+  .contact-detail-value a { color:var(--white); text-decoration:none; transition:color 0.2s; }
+  .contact-detail-value a:hover { color:var(--gold); }
+
+  /* Lead capture form */
+  .lead-form { margin-top:40px; background:var(--card-bg); border:1px solid var(--line); border-radius:4px; padding:40px; text-align:left; }
+  .lead-form-title { font-family:'Playfair Display',serif; font-size:20px; font-weight:400; margin-bottom:6px; }
+  .lead-form-title em { color:var(--gold); font-style:italic; }
+  .lead-form-sub { font-size:13px; color:rgba(248,245,240,0.4); margin-bottom:32px; letter-spacing:0.3px; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  .form-field { display:flex; flex-direction:column; gap:6px; }
+  .form-field.full { grid-column:1/-1; }
+  .form-label { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:rgba(248,245,240,0.35); }
+  .form-input { background:#0e0e0e; border:1px solid rgba(201,168,76,0.18); border-radius:2px; padding:13px 16px; font-size:14px; color:var(--white); font-family:'DM Sans',sans-serif; font-weight:300; outline:none; transition:border-color 0.2s, box-shadow 0.2s; -webkit-appearance:none; }
+  .form-input::placeholder { color:rgba(248,245,240,0.2); }
+  .form-input:focus { border-color:rgba(201,168,76,0.55); box-shadow:0 0 0 3px rgba(201,168,76,0.07); }
+  .form-select { background:#0e0e0e; border:1px solid rgba(201,168,76,0.18); border-radius:2px; padding:13px 16px; font-size:14px; color:var(--white); font-family:'DM Sans',sans-serif; font-weight:300; outline:none; transition:border-color 0.2s; cursor:pointer; -webkit-appearance:none; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(201,168,76,0.5)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; }
+  .form-select:focus { border-color:rgba(201,168,76,0.55); }
+  .form-select option { background:#1a1a1a; }
+  .form-submit { width:100%; background:var(--gold); color:var(--black); border:none; padding:15px 32px; font-size:14px; font-weight:500; font-family:'DM Sans',sans-serif; border-radius:2px; cursor:pointer; transition:opacity 0.2s, transform 0.15s; margin-top:8px; letter-spacing:0.3px; }
+  .form-submit:hover { opacity:0.88; }
+  .form-submit:active { transform:scale(0.99); }
+  .form-submit:disabled { opacity:0.5; cursor:not-allowed; }
+  .form-divider { display:flex; align-items:center; gap:16px; margin:28px 0 24px; }
+  .form-divider-line { flex:1; height:1px; background:var(--line); }
+  .form-divider-text { font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:rgba(248,245,240,0.2); }
+  .form-success { display:none; text-align:center; padding:32px 20px; }
+  .form-success-icon { width:56px; height:56px; background:rgba(201,168,76,0.12); border:1px solid rgba(201,168,76,0.3); border-radius:50%; margin:0 auto 20px; display:flex; align-items:center; justify-content:center; }
+  .form-success-title { font-family:'Playfair Display',serif; font-size:22px; margin-bottom:10px; }
+  .form-success-desc { font-size:14px; color:rgba(248,245,240,0.5); line-height:1.7; }
+  .form-note { font-size:11px; color:rgba(248,245,240,0.2); text-align:center; margin-top:14px; line-height:1.6; }
+  @media(max-width:768px){ .form-row { grid-template-columns:1fr; } .lead-form { padding:28px 20px; } }
+
+  footer { padding:32px 40px; border-top:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between; align-items:center; }
+  .footer-logo { font-family:'Playfair Display',serif; font-size:16px; color:var(--white); }
+  .footer-logo .q-char { font-family:'DM Sans',sans-serif; font-weight:400; }
+  .footer-logo span { color:var(--gold); font-style:italic; }
+  .footer-copy { font-size:12px; color:rgba(248,245,240,0.2); }
+  .divider { padding:0 40px; }
+  .divider-inner { max-width:1100px; margin:0 auto; height:1px; background:var(--line); }
+
+  @media(max-width:768px){
+    nav { padding:16px 20px; }
+    .nav-right { gap:8px; }
+    .lang-btn { padding:4px 7px; font-size:10px; }
+    .hero { padding:100px 20px 60px; }
+    .hero-grid { grid-template-columns:1fr; gap:48px; }
+    .hero-visual { order:-1; }
+    .phone-frame { width:220px; }
+    .section { padding:60px 20px; }
+    .steps { grid-template-columns:1fr; }
+    .earnings-section { padding:60px 20px; }
+    .earnings-inner { grid-template-columns:1fr; gap:40px; }
+    .demo-section { padding:60px 20px; }
+    .contact-section { padding:60px 20px; }
+    footer { padding:24px 20px; flex-direction:column; gap:8px; text-align:center; }
+    .divider { padding:0 20px; }
+  }
+
+  /* ── DEMO OVERLAY ── */
+  #demo-overlay { display:none; position:fixed; inset:0; z-index:10000; overflow-y:auto; background:#0e0e0e; }
+  #demo-overlay.active { display:block; }
+  /* Prefix all memorial demo styles to scope them */
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+:root { --gold:#c9a84c; --gold-light:rgba(201,168,76,0.15); --line:rgba(201,168,76,0.2); --bg:#0e0e0e; --card:#151515; --text:#f0ece4; }
+html { scroll-behavior:smooth; }
+body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; font-weight:300; overflow-x:hidden; }
+body::after { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E"); pointer-events:none; z-index:9999; }
+
+/* ── NAV ── */
+.nav-back-btn { display:flex; align-items:center; gap:6px; color:rgba(240,236,228,0.4); font-size:12px; letter-spacing:1px; text-decoration:none; padding:6px 10px; border:1px solid rgba(201,168,76,0.15); border-radius:2px; transition:all 0.2s; font-family:'DM Sans',sans-serif; }
+.nav-back-btn:hover { color:var(--gold); border-color:rgba(201,168,76,0.4); }
+nav { position:fixed; top:0; left:0; right:0; z-index:200; padding:14px 32px; display:flex; justify-content:space-between; align-items:center; background:rgba(14,14,14,0.95); backdrop-filter:blur(12px); border-bottom:1px solid rgba(201,168,76,0.08); }
+.nav-logo { font-family:'Playfair Display',serif; font-size:17px; color:var(--text); text-decoration:none; }
+.nav-logo span { color:var(--gold); font-style:italic; }
+.nav-right { display:flex; align-items:center; gap:12px; }
+.lang-switcher { display:flex; gap:3px; }
+.lang-btn { background:transparent; border:1px solid rgba(201,168,76,0.18); color:rgba(240,236,228,0.4); padding:5px 9px; font-size:10px; letter-spacing:1px; border-radius:2px; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; }
+.lang-btn:hover { color:var(--text); border-color:rgba(201,168,76,0.4); }
+.lang-btn.active { background:var(--gold-light); border-color:var(--gold); color:var(--gold); }
+.nav-demo-badge { background:rgba(201,168,76,0.1); border:1px solid rgba(201,168,76,0.25); color:var(--gold); padding:5px 12px; font-size:10px; letter-spacing:2px; text-transform:uppercase; border-radius:2px; font-family:'DM Sans',sans-serif; display:flex; align-items:center; gap:6px; }
+.nav-demo-badge::before { content:''; width:5px; height:5px; background:var(--gold); border-radius:50%; animation:pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* ── HERO ── */
+.mem-hero { position:relative; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:100px 24px 60px; overflow:hidden; text-align:center; }
+.mem-hero-bg { position:absolute; inset:0; background:radial-gradient(ellipse 70% 60% at 50% 40%, rgba(201,168,76,0.07) 0%, transparent 65%), linear-gradient(180deg,#111 0%,#0e0e0e 100%); }
+.mem-candle-wrap { position:relative; z-index:1; margin-bottom:28px; }
+.mem-candle { width:2px; height:56px; background:linear-gradient(180deg,#c9a84c,rgba(201,168,76,0.08)); margin:0 auto; position:relative; }
+.mem-candle::before { content:''; position:absolute; top:-9px; left:50%; transform:translateX(-50%); width:7px; height:10px; background:radial-gradient(#fffbe0 30%,#f5c842 60%,rgba(201,168,76,0)); border-radius:50% 50% 30% 30%; animation:flicker 1.8s ease-in-out infinite; }
+.mem-candle::after { content:''; position:absolute; top:-16px; left:50%; transform:translateX(-50%); width:14px; height:16px; background:radial-gradient(rgba(201,168,76,0.3) 30%, transparent 70%); border-radius:50%; animation:flicker 1.8s ease-in-out infinite reverse; }
+@keyframes flicker { 0%,100%{opacity:1;transform:translateX(-50%) scale(1)} 50%{opacity:0.75;transform:translateX(-50%) scale(0.93)} }
+.mem-dates { position:relative; z-index:1; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:18px; }
+.mem-name { position:relative; z-index:1; font-family:'Playfair Display',serif; font-size:clamp(48px,8vw,80px); font-weight:400; line-height:1.0; margin-bottom:12px; }
+.mem-name em { color:var(--gold); font-style:italic; }
+.mem-tagline { position:relative; z-index:1; font-size:14px; color:rgba(240,236,228,0.35); letter-spacing:1px; margin-bottom:40px; }
+.mem-scroll-hint { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:8px; color:rgba(240,236,228,0.2); font-size:11px; letter-spacing:2px; text-transform:uppercase; }
+.mem-scroll-hint svg { animation:scrollBounce 2s ease-in-out infinite; }
+@keyframes scrollBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(5px)} }
+
+/* ── STICKY NAV ── */
+.mem-sticky-nav { position:sticky; top:57px; z-index:100; background:rgba(14,14,14,0.95); backdrop-filter:blur(12px); border-bottom:1px solid rgba(201,168,76,0.1); display:flex; justify-content:center; gap:0; }
+.mem-nav-btn { background:transparent; border:none; border-right:1px solid rgba(201,168,76,0.1); color:rgba(240,236,228,0.4); padding:14px 24px; font-size:11px; letter-spacing:2px; text-transform:uppercase; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; }
+.mem-nav-btn:last-child { border-right:none; }
+.mem-nav-btn:hover, .mem-nav-btn.active { color:var(--gold); background:rgba(201,168,76,0.06); }
+@media(max-width:600px){ .mem-nav-btn { padding:12px 14px; font-size:10px; letter-spacing:1px; } }
+
+/* ── SECTIONS ── */
+.mem-section { padding:72px 40px; border-top:1px solid rgba(201,168,76,0.08); max-width:1000px; margin:0 auto; }
+.mem-section-tag { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:10px; }
+.mem-section-title { font-family:'Playfair Display',serif; font-size:clamp(26px,4vw,36px); font-weight:400; margin-bottom:36px; }
+.mem-section-title em { font-style:italic; color:var(--gold); }
+@media(max-width:600px){ .mem-section { padding:48px 20px; } }
+
+/* ── GALLERY ── */
+.mem-gallery { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
+.mem-gallery-big { grid-column:span 2; }
+.mem-photo { position:relative; border-radius:2px; overflow:hidden; cursor:pointer; background:#111; }
+.mem-photo-inner { width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+.mem-photo svg { opacity:0.14; transition:opacity 0.3s; }
+.mem-photo:hover svg { opacity:0.22; }
+.mem-photo-overlay { position:absolute; inset:0; background:rgba(14,14,14,0); transition:background 0.3s; display:flex; align-items:flex-end; padding:14px; }
+.mem-photo:hover .mem-photo-overlay { background:rgba(14,14,14,0.35); }
+.mem-photo-caption { font-size:11px; color:rgba(240,236,228,0.85); opacity:0; transition:opacity 0.3s; letter-spacing:0.5px; }
+.mem-photo:hover .mem-photo-caption { opacity:1; }
+.mem-img-1 { background:linear-gradient(135deg,#2a2018,#3d3020,#1e1810); }
+.mem-img-2 { background:linear-gradient(160deg,#1a1a2e,#16213e,#0f1923); }
+.mem-img-3 { background:linear-gradient(135deg,#2d2418,#4a3820,#2a2018); }
+.mem-img-4 { background:linear-gradient(120deg,#1e2a1e,#2a3a22,#1a2418); }
+.mem-img-5 { background:linear-gradient(150deg,#28201a,#3a2c1e,#221a14); }
+.mem-img-6 { background:linear-gradient(140deg,#20181a,#30242a,#1c1418); }
+.mem-gallery-count { margin-top:10px; font-size:12px; color:rgba(240,236,228,0.25); text-align:right; letter-spacing:1px; }
+
+/* ── BIO ── */
+.mem-bio-text { font-family:'Playfair Display',serif; font-size:17px; line-height:1.9; color:rgba(240,236,228,0.72); font-style:italic; border-left:2px solid var(--gold); padding-left:24px; margin-bottom:36px; }
+.mem-timeline { display:flex; flex-direction:column; }
+.mem-tl-item { display:grid; grid-template-columns:72px 1fr; gap:20px; padding:14px 0; border-bottom:1px solid rgba(201,168,76,0.07); }
+.mem-tl-item:last-child { border-bottom:none; }
+.mem-tl-year { font-family:'Playfair Display',serif; font-size:14px; color:var(--gold); font-style:italic; padding-top:2px; }
+.mem-tl-title { font-size:14px; font-weight:500; color:rgba(240,236,228,0.82); margin-bottom:3px; }
+.mem-tl-desc { font-size:13px; color:rgba(240,236,228,0.45); line-height:1.5; }
+
+/* ── MUSIC ── */
+.mem-tracks { display:flex; flex-direction:column; gap:2px; }
+.mem-track { display:flex; align-items:center; gap:16px; padding:14px 16px; background:var(--card); border-radius:2px; cursor:pointer; transition:background 0.2s; text-decoration:none; color:inherit; }
+.mem-track:hover { background:#1c1c1c; }
+.mem-track.playing { background:rgba(201,168,76,0.08); }
+.mem-track-btn { width:38px; height:38px; background:var(--gold-light); border:1px solid rgba(201,168,76,0.22); border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.2s; }
+.mem-track:hover .mem-track-btn, .mem-track.playing .mem-track-btn { background:rgba(201,168,76,0.22); border-color:rgba(201,168,76,0.5); }
+.mem-track-info { flex:1; min-width:0; }
+.mem-track-title { font-size:14px; font-weight:500; color:rgba(240,236,228,0.85); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mem-track-artist { font-size:12px; color:rgba(240,236,228,0.32); margin-top:2px; }
+.mem-track-bar { height:2px; background:rgba(201,168,76,0.1); border-radius:1px; margin-top:8px; overflow:hidden; display:none; }
+.mem-track.playing .mem-track-bar { display:block; }
+.mem-track-progress { height:100%; width:0; background:var(--gold); border-radius:1px; animation:trackProgress 12s linear forwards; }
+@keyframes trackProgress { to{width:100%} }
+.mem-track-link { font-size:11px; color:rgba(201,168,76,0.5); flex-shrink:0; letter-spacing:0.5px; border:1px solid rgba(201,168,76,0.2); padding:4px 8px; border-radius:2px; transition:all 0.2s; white-space:nowrap; }
+.mem-track:hover .mem-track-link { color:var(--gold); border-color:rgba(201,168,76,0.45); }
+.mem-track-dur { font-size:12px; color:rgba(240,236,228,0.22); flex-shrink:0; font-variant-numeric:tabular-nums; }
+
+/* ── CONDOLENCES ── */
+.mem-cond-list { display:flex; flex-direction:column; gap:2px; margin-bottom:28px; }
+.mem-condolence { background:var(--card); border-radius:2px; padding:22px; }
+.mem-cond-header { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.mem-avatar { width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,rgba(201,168,76,0.2),rgba(201,168,76,0.06)); border:1px solid rgba(201,168,76,0.18); display:flex; align-items:center; justify-content:center; font-family:'Playfair Display',serif; font-size:15px; color:var(--gold); flex-shrink:0; }
+.mem-cond-name { font-size:14px; font-weight:500; color:rgba(240,236,228,0.8); }
+.mem-cond-date { font-size:11px; color:rgba(240,236,228,0.22); margin-top:2px; }
+.mem-cond-text { font-size:14px; line-height:1.75; color:rgba(240,236,228,0.52); font-style:italic; }
+.mem-cond-candle { display:flex; align-items:center; gap:7px; margin-top:12px; font-size:11px; color:rgba(201,168,76,0.45); letter-spacing:1px; }
+.candle-mini { width:10px; height:14px; position:relative; display:inline-block; }
+.candle-mini::before { content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:3px; height:10px; background:rgba(201,168,76,0.35); }
+.candle-mini::after { content:''; position:absolute; top:0; left:50%; transform:translateX(-50%); width:4px; height:5px; background:rgba(201,168,76,0.65); border-radius:50% 50% 30% 30%; }
+
+/* ── MODERATION NOTICE ── */
+.mem-mod-notice { background:rgba(201,168,76,0.05); border:1px solid rgba(201,168,76,0.14); border-radius:2px; padding:14px 18px; margin-bottom:22px; display:flex; align-items:flex-start; gap:12px; }
+.mem-mod-icon { color:var(--gold); font-size:12px; flex-shrink:0; margin-top:2px; opacity:0.7; }
+.mem-mod-title { font-size:13px; font-weight:500; color:rgba(240,236,228,0.6); margin-bottom:3px; }
+.mem-mod-desc { font-size:12px; color:rgba(240,236,228,0.32); line-height:1.6; }
+
+/* ── LEAVE FORM ── */
+.mem-leave-form { background:#111; border:1px solid rgba(201,168,76,0.13); border-radius:2px; padding:28px; }
+.mem-leave-title { font-family:'Playfair Display',serif; font-size:20px; font-weight:400; margin-bottom:22px; }
+.mem-leave-title em { color:var(--gold); font-style:italic; }
+.mem-form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+.mem-form-field { display:flex; flex-direction:column; gap:6px; }
+.mem-label { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:rgba(240,236,228,0.28); }
+.mem-input { background:#0a0a0a; border:1px solid rgba(201,168,76,0.14); border-radius:2px; padding:12px 14px; font-size:14px; color:var(--text); font-family:'DM Sans',sans-serif; font-weight:300; outline:none; transition:border-color 0.2s; width:100%; }
+.mem-input::placeholder { color:rgba(240,236,228,0.16); }
+.mem-input:focus { border-color:rgba(201,168,76,0.42); }
+.mem-textarea { resize:vertical; min-height:88px; line-height:1.6; }
+.mem-form-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:16px; }
+.mem-btn-submit { background:var(--gold); color:#0e0e0e; border:none; padding:12px 26px; font-size:13px; font-weight:500; font-family:'DM Sans',sans-serif; border-radius:2px; cursor:pointer; transition:opacity 0.2s; }
+.mem-btn-submit:hover { opacity:0.85; }
+.mem-btn-submit:disabled { opacity:0.5; cursor:not-allowed; }
+.mem-btn-candle { background:transparent; border:1px solid rgba(201,168,76,0.22); color:rgba(240,236,228,0.45); padding:12px 16px; font-size:12px; font-family:'DM Sans',sans-serif; border-radius:2px; cursor:pointer; display:flex; align-items:center; gap:8px; transition:all 0.2s; }
+.mem-btn-candle:hover { border-color:rgba(201,168,76,0.5); color:var(--gold); }
+.mem-btn-candle.lit { border-color:rgba(201,168,76,0.55); color:var(--gold); background:rgba(201,168,76,0.06); }
+.mem-upload-btn { background:transparent; border:1px solid rgba(201,168,76,0.13); color:rgba(240,236,228,0.28); padding:11px 14px; font-size:12px; font-family:'DM Sans',sans-serif; border-radius:2px; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.2s; width:100%; }
+.mem-upload-btn:hover { border-color:rgba(201,168,76,0.28); color:rgba(240,236,228,0.5); }
+.mem-filter-warn { display:none; font-size:12px; color:#e07858; padding:8px 12px; background:rgba(224,120,88,0.08); border-radius:2px; margin-top:8px; }
+.mem-form-note { font-size:11px; color:rgba(240,236,228,0.18); margin-top:14px; line-height:1.6; }
+
+/* ── SHARE BAR ── */
+.mem-share { padding:24px 40px; border-top:1px solid rgba(201,168,76,0.08); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; background:#0a0a0a; }
+.mem-share-left { font-size:12px; color:rgba(240,236,228,0.22); letter-spacing:1px; }
+.mem-share-btns { display:flex; gap:8px; }
+.mem-share-btn { background:transparent; border:1px solid rgba(201,168,76,0.14); color:rgba(240,236,228,0.38); padding:8px 16px; font-size:11px; letter-spacing:1px; text-transform:uppercase; border-radius:2px; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; }
+.mem-share-btn:hover { border-color:rgba(201,168,76,0.4); color:var(--gold); }
+
+/* ── FOOTER ── */
+footer { padding:28px 40px; border-top:1px solid rgba(255,255,255,0.04); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+.foot-logo { font-family:'Playfair Display',serif; font-size:15px; color:var(--text); }
+.foot-logo .q-char { font-family:'DM Sans',sans-serif; font-weight:400; }
+.foot-logo span { color:var(--gold); font-style:italic; }
+.foot-copy { font-size:11px; color:rgba(240,236,228,0.18); }
+
+@media(max-width:600px) {
+  .mem-gallery { grid-template-columns:1fr 1fr; }
+  .mem-gallery-big { grid-column:span 2; }
+  .mem-form-row { grid-template-columns:1fr; }
+  .mem-share { padding:20px; }
+  footer { padding:20px; flex-direction:column; text-align:center; }
+}
+
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo"><span class="q-char">Q</span>Remembr<span>.me</span></div>
+  <div class="nav-right">
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('cz')">CZ</button>
+      <button class="lang-btn" onclick="setLang('sk')">SK</button>
+      <button class="lang-btn" onclick="setLang('hu')">HU</button>
+      <button class="lang-btn" onclick="setLang('ua')">UA</button>
+      <button class="lang-btn" onclick="setLang('au')">AU</button>
+    </div>
+    <a href="#" class="nav-demo-btn" onclick="openDemo(event)" id="nav-demo-btn">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M4 6l2 2 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="nav-demo-label">Режим демо</span>
+    </a>
+    <a href="#kontakt" class="nav-cta" data-t="nav_cta" onclick="scrollTo('kontakt',event)">Spojte se s námi</a>
+  </div>
+</nav>
+
+<!-- Floating demo button -->
+<button class="float-demo" id="float-demo-btn" onclick="openDemo(event)">
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="2" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 14h6M8 13v1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M6 7l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span id="float-demo-label">Показати демо клієнту</span>
+</button>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid">
+    <div>
+      <div class="hero-tag" data-t="hero_tag">Partnerský program pro kamenictví</div>
+      <h1 class="hero-title" data-t="hero_title">Zvyšte svůj průměrný příjem za zakázku<br><em>bez extra práce</em></h1>
+      <p class="hero-desc" data-t="hero_desc">Nabídněte zákazníkům digitální památeční stránku s QR kódem na náhrobek. Vy doporučíte, my se postaráme o vše ostatní — a vy dostanete provizi z každé zakázky.</p>
+      <div class="hero-actions">
+        <a href="#kontakt" class="btn-primary" data-t="btn_contact" onclick="scrollTo('kontakt',event)">Chci vědět více</a>
+        <a href="#jak-to-funguje" class="btn-secondary" data-t="btn_how" onclick="scrollTo('jak-to-funguje',event)">Jak to funguje →</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="phone-hero-dark">
+            <div class="phone-candle"></div>
+            <div class="phone-dates" data-t="phone_dates">1948 · Praha — 2024 · Praha</div>
+            <div class="phone-name" data-t="phone_name">Karel<br><em>Novák</em></div>
+          </div>
+          <div class="phone-bio" data-t="phone_bio">„Celý život zasvětil rodině a práci. Vzpomínáme s láskou."</div>
+          <div class="phone-section">
+            <div class="phone-label" data-t="phone_photos_label">Fotografie</div>
+            <div class="phone-photos">
+              <div class="phone-photo">◈</div>
+              <div class="phone-photo">◈</div>
+              <div class="phone-photo">◈</div>
+            </div>
+          </div>
+          <div class="phone-qr-badge">
+            <div class="phone-qr-icon">
+              <div class="qr-cell"></div><div class="qr-cell" style="background:transparent"></div><div class="qr-cell"></div>
+              <div class="qr-cell" style="background:transparent"></div><div class="qr-cell"></div><div class="qr-cell" style="background:transparent"></div>
+              <div class="qr-cell"></div><div class="qr-cell" style="background:transparent"></div><div class="qr-cell"></div>
+            </div>
+            <div class="phone-qr-text"><strong>QRemembr.me</strong><span data-t="phone_qr_text"> Naskenujte pro vzpomínky</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider" id="jak-to-funguje"><div class="divider-inner"></div></div>
+
+<!-- STEPS -->
+<div class="section">
+  <div class="section-tag" data-t="steps_tag">Jak to funguje</div>
+  <h2 class="section-title" data-t="steps_title">Tři kroky.<br><em>Žádná starost.</em></h2>
+  <div class="steps">
+    <div class="step"><div class="step-num">01</div><div class="step-title" data-t="step1_title">Vy doporučíte</div><p class="step-desc" data-t="step1_desc">Při objednávce náhrobku zmíníte zákazníkovi možnost digitální památeční stránky s QR kódem. Nic víc od vás nepotřebujeme.</p></div>
+    <div class="step"><div class="step-num">02</div><div class="step-title" data-t="step2_title">My se postaráme</div><p class="step-desc" data-t="step2_desc">Zákazník nás kontaktuje, my vytvoříme stránku s fotografiemi, životopisem a vzpomínkami. Hotový vektorový soubor QR kódu zašleme přímo do vaší dílny.</p></div>
+    <div class="step"><div class="step-num">03</div><div class="step-title" data-t="step3_title">Vy dostanete provizi</div><p class="step-desc" data-t="step3_desc">Za každého zákazníka kterého doporučíte obdržíte provizi. Bez papírování, bez závazků. Čistá spolupráce.</p></div>
+  </div>
+</div>
+
+<!-- EARNINGS -->
+<div class="earnings-section">
+  <div class="earnings-inner">
+    <div>
+      <div class="section-tag" data-t="earn_tag">Vaše výdělky</div>
+      <h2 class="section-title" style="margin-bottom:0;" data-t="earn_title">Kolik vám přinese <em>spolupráce?</em></h2>
+      <p class="earnings-note" data-t="earn_note">Průměrné kamenické studio vyřídí 80–150 zakázek ročně. I při malé části zákazníků kteří se rozhodnou pro QR stránku jde o zajímavý pasivní příjem navíc — bez jediné extra hodiny práce.</p>
+    </div>
+    <div>
+      <div style="margin-bottom:28px;">
+        <div class="big-number" data-t="earn_amount">875 Kč</div>
+        <div class="big-label" data-t="earn_per">vaše provize z každé zakázky (cena služby 3 500 Kč)</div>
+      </div>
+
+      <!-- CALCULATOR -->
+      <div class="calc-wrap">
+        <div class="calc-header">
+          <div class="calc-label" id="calc-label-orders">Doporučení za rok</div>
+          <div class="calc-orders-val" id="calc-orders-display">80</div>
+        </div>
+        <div class="calc-slider-wrap">
+          <input type="range" class="calc-slider" id="calc-slider" min="10" max="200" value="80" oninput="calcUpdate()">
+          <div class="calc-slider-track-fill" id="calc-fill"></div>
+        </div>
+        <div class="calc-marks">
+          <span>10</span><span>50</span><span>100</span><span>150</span><span>200</span>
+        </div>
+        <div class="calc-result-single">
+          <div class="calc-result-label" id="calc-label-income">Váš příjem</div>
+          <div class="calc-result-amount" id="calc-amount">70 000 Kč</div>
+          <div class="calc-result-sub" id="calc-label-year">ročně</div>
+        </div>
+        <div class="calc-note" id="calc-note">Každé doporučení = 875 Kč. Žádná konverze — jen čistá provize za každého zákazníka.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- DEMO -->
+<div class="demo-section">
+  <div class="demo-section-inner">
+    <div class="section-tag" data-t="demo_tag">Ukázka produktu</div>
+    <h2 class="section-title" style="margin-bottom:4px;" data-t="demo_title">Toto uvidí zákazník<br><em>po naskenování QR kódu</em></h2>
+    <p style="font-size:15px;color:rgba(248,245,240,0.5);line-height:1.7;max-width:560px;margin:0 auto;" data-t="demo_desc">Elegantní stránka s fotografiemi, životopisem, oblíbenou hudbou a knihou vzpomínek.</p>
+  </div>
+
+  <div class="demo-frame" style="margin-top:48px;">
+    <!-- Browser bar -->
+    <div class="demo-bar">
+      <div class="demo-dot" style="background:#ff5f57;"></div>
+      <div class="demo-dot" style="background:#febc2e;"></div>
+      <div class="demo-dot" style="background:#28c840;"></div>
+      <div class="demo-url" data-t="demo_url">QRemembr.me/karel-novak-1948-2024</div>
+    </div>
+
+    <!-- ══ MEMORIAL PAGE ══ -->
+    <div class="mem">
+
+      <!-- HERO -->
+      <div class="mem-hero">
+        <div class="mem-hero-bg"></div>
+        <div class="mem-candle-wrap"><div class="mem-candle"></div></div>
+        <div class="mem-dates" data-t="phone_dates">1948 · Praha — 2024 · Praha</div>
+        <div class="mem-name" data-t="demo_person_name">Karel<br><em>Novák</em></div>
+        <div class="mem-tagline" id="mem-tagline">Milovaný manžel, otec a dědeček</div>
+        <nav class="mem-nav" id="mem-nav">
+          <button class="mem-nav-btn active" onclick="memScroll('mem-gallery',this)">Fotografie</button>
+          <button class="mem-nav-btn" onclick="memScroll('mem-bio',this)">Životopis</button>
+          <button class="mem-nav-btn" onclick="memScroll('mem-music',this)">Hudba</button>
+          <button class="mem-nav-btn" onclick="memScroll('mem-condolences',this)">Vzpomínky</button>
+        </nav>
+      </div>
+
+      <!-- GALLERY -->
+      <div class="mem-section" id="mem-gallery">
+        <div class="mem-section-tag" id="mem-gallery-tag">Fotografie</div>
+        <div class="mem-section-title" id="mem-gallery-title">Vzpomínky <em>v obrazech</em></div>
+        <div class="mem-gallery">
+          <div class="mem-gallery-big">
+            <div class="mem-photo mem-img-1" style="height:320px;">
+              <div class="mem-img-silhouette">
+                <svg width="80" height="80" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="28" r="16" fill="white"/><path d="M8 72c0-17.7 14.3-32 32-32s32 14.3 32 32" fill="white"/></svg>
+              </div>
+              <div class="mem-photo-overlay"><span class="mem-photo-caption">Letní dovolená, 1982</span></div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <div class="mem-photo mem-img-2" style="height:156px;">
+              <div class="mem-img-silhouette"><svg width="50" height="50" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="28" r="16" fill="white"/><path d="M8 72c0-17.7 14.3-32 32-32s32 14.3 32 32" fill="white"/></svg></div>
+              <div class="mem-photo-overlay"><span class="mem-photo-caption">Svatba, 1974</span></div>
+            </div>
+            <div class="mem-photo mem-img-3" style="height:156px;">
+              <div class="mem-img-silhouette"><svg width="50" height="50" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="28" r="16" fill="white"/><path d="M8 72c0-17.7 14.3-32 32-32s32 14.3 32 32" fill="white"/></svg></div>
+              <div class="mem-photo-overlay"><span class="mem-photo-caption">S vnoučaty, 2018</span></div>
+            </div>
+          </div>
+          <div class="mem-photo mem-img-4">
+            <div class="mem-img-silhouette"><svg width="50" height="50" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="28" r="16" fill="white"/><path d="M8 72c0-17.7 14.3-32 32-32s32 14.3 32 32" fill="white"/></svg></div>
+            <div class="mem-photo-overlay"><span class="mem-photo-caption">V zahradě, 2005</span></div>
+          </div>
+          <div class="mem-photo mem-img-5">
+            <div class="mem-img-silhouette"><svg width="50" height="50" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="28" r="16" fill="white"/><path d="M8 72c0-17.7 14.3-32 32-32s32 14.3 32 32" fill="white"/></svg></div>
+            <div class="mem-photo-overlay"><span class="mem-photo-caption">Rodinná fotografie, 1998</span></div>
+          </div>
+          <div class="mem-photo mem-img-1" style="filter:hue-rotate(30deg);">
+            <div class="mem-img-silhouette"><svg width="50" height="50" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="28" r="16" fill="white"/><path d="M8 72c0-17.7 14.3-32 32-32s32 14.3 32 32" fill="white"/></svg></div>
+            <div class="mem-photo-overlay"><span class="mem-photo-caption">Narozeniny, 2010</span></div>
+          </div>
+        </div>
+        <div class="mem-gallery-count" id="mem-gallery-count">6 fotografií · Klikněte pro zobrazení</div>
+      </div>
+
+      <!-- BIO -->
+      <div class="mem-section" id="mem-bio">
+        <div class="mem-section-tag" id="mem-bio-tag">Životopis</div>
+        <div class="mem-section-title" id="mem-bio-title">Příběh <em>jednoho života</em></div>
+        <p class="mem-bio-text" id="mem-bio-text">Karel Novák se narodil 12. března 1948 v Praze a celý svůj život zasvětil rodině a práci. Byl milujícím manželem, starostlivým otcem a šťastným dědečkem. Pracoval jako strojní inženýr a svou profesí se hluboce hrdil. Ve volném čase rád zahradničil, četl historické romány a trávil čas s vnoučaty. Vzpomínáme na něj s láskou a vděčností.</p>
+        <div class="mem-timeline" id="mem-timeline">
+          <div class="mem-tl-item"><div class="mem-tl-year">1948</div><div><div class="mem-tl-title" id="tl1t">Narození</div><div class="mem-tl-desc" id="tl1d">Praha, Česká republika</div></div></div>
+          <div class="mem-tl-item"><div class="mem-tl-year">1966</div><div><div class="mem-tl-title" id="tl2t">Maturita</div><div class="mem-tl-desc" id="tl2d">Střední průmyslová škola strojní, Praha</div></div></div>
+          <div class="mem-tl-item"><div class="mem-tl-year">1971</div><div><div class="mem-tl-title" id="tl3t">Inženýrský titul</div><div class="mem-tl-desc" id="tl3d">ČVUT v Praze, Fakulta strojní</div></div></div>
+          <div class="mem-tl-item"><div class="mem-tl-year">1974</div><div><div class="mem-tl-title" id="tl4t">Svatba</div><div class="mem-tl-desc" id="tl4d">Sňatek s Marií Novákovou, láska celého života</div></div></div>
+          <div class="mem-tl-item"><div class="mem-tl-year">1976</div><div><div class="mem-tl-title" id="tl5t">Otcem</div><div class="mem-tl-desc" id="tl5d">Narodil se syn Tomáš, v roce 1980 dcera Jana</div></div></div>
+          <div class="mem-tl-item"><div class="mem-tl-year">2005</div><div><div class="mem-tl-title" id="tl6t">Odchod do důchodu</div><div class="mem-tl-desc" id="tl6d">Po 34 letech oddané služby ve strojírenství</div></div></div>
+          <div class="mem-tl-item"><div class="mem-tl-year">2024</div><div><div class="mem-tl-title" id="tl7t">Odchod</div><div class="mem-tl-desc" id="tl7d">Praha, obklopen rodinou</div></div></div>
+        </div>
+      </div>
+
+      <!-- MUSIC -->
+      <div class="mem-section" id="mem-music">
+        <div class="mem-section-tag" id="mem-music-tag">Oblíbená hudba</div>
+        <div class="mem-section-title" id="mem-music-title">Melodie, které <em>miloval</em></div>
+        <div class="mem-tracks" id="mem-tracks-list"></div>
+      </div>
+
+      <!-- CONDOLENCES -->
+      <div class="mem-section" id="mem-condolences">
+        <div class="mem-section-tag" id="mem-cond-tag">Kniha vzpomínek</div>
+        <div class="mem-section-title" id="mem-cond-title">Slova <em>blízkých</em></div>
+
+        <div class="mem-mod-notice">
+          <div class="mem-mod-icon">&#9670;</div>
+          <div class="mem-mod-text"><strong id="mem-mod-title">Moderovaný obsah</strong><span id="mem-mod-desc">Všechny příspěvky jsou před zveřejněním schváleny rodinou. Nevhodný obsah je automaticky filtrován.</span></div>
+        </div>
+
+        <div class="mem-condolences" id="mem-cond-list"></div>
+
+        <!-- Leave condolence form -->
+        <div class="mem-leave-form">
+          <div class="mem-leave-title" id="mem-form-title">Zanechte <em>vzpomínku</em></div>
+          <div class="mem-form-row">
+            <div class="mem-form-field">
+              <label class="mem-label" id="mem-label-name">Vaše jméno</label>
+              <input class="mem-input" id="mem-inp-name" type="text" placeholder="Jan Novák">
+            </div>
+            <div class="mem-form-field">
+              <label class="mem-label" id="mem-label-photo-btn">Přiložit foto (volitelně)</label>
+              <button class="mem-upload-btn" onclick="document.getElementById('mem-file').click()">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M4 4l3-3 3 3M1 11h12v2H1z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span id="mem-upload-label">Vybrat soubor</span>
+              </button>
+              <input type="file" id="mem-file" style="display:none" accept="image/*" onchange="document.getElementById('mem-upload-label').textContent=this.files[0]?this.files[0].name:'Vybrat soubor'">
+            </div>
+          </div>
+          <div class="mem-form-field full" style="margin-bottom:0;">
+            <label class="mem-label" id="mem-label-msg">Vaše vzpomínka nebo slova útěchy</label>
+            <textarea class="mem-input mem-textarea" id="mem-inp-msg" placeholder="Napište pár slov..."></textarea>
+            <div class="mem-filter-warning" id="mem-filter-warn" id="mem-filter-warn">&#9888; Příspěvek obsahuje nevhodná slova a nemůže být odeslán.</div>
+          </div>
+          <div class="mem-form-actions">
+            <button class="mem-btn-submit" onclick="memSubmit()" id="mem-btn-submit">Odeslat ke schválení →</button>
+            <button class="mem-btn-candle" onclick="memLightCandle(this)">
+              <div class="mem-candle-icon" style="width:10px;height:14px;"></div>
+              <span id="mem-candle-btn-text">Zapálit svíčku</span>
+            </button>
+          </div>
+          <p style="font-size:11px;color:rgba(240,236,228,0.2);margin-top:14px;line-height:1.6;" id="mem-form-note">Váš příspěvek bude zaslán rodině ke schválení. Po schválení bude zveřejněn na této stránce.</p>
+        </div>
+      </div>
+
+      <!-- SHARE BAR -->
+      <div class="mem-share">
+        <div class="mem-share-left" id="mem-share-label">QRemembr.me · Digitální vzpomínky</div>
+        <div class="mem-share-btns">
+          <button class="mem-share-btn" id="mem-share-link">&#10697; Sdílet odkaz</button>
+          <button class="mem-share-btn" id="mem-share-qr">&#9641; QR kód</button>
+        </div>
+      </div>
+
+    </div><!-- /mem -->
+  </div><!-- /demo-frame -->
+</div>
+
+<!-- CONTACT -->
+<section class="contact-section" id="kontakt">
+  <div class="contact-inner">
+    <div class="section-tag" data-t="contact_tag">Kontakt</div>
+    <h2 class="contact-title" data-t="contact_title">Začněme <em>spolupracovat</em></h2>
+    <p class="contact-desc" data-t="contact_desc">Zavolejte nebo napište. Rádi vám vše vysvětlíme osobně a připravíme podmínky spolupráce na míru vašemu studiu.</p>
+
+    <div id="contact-cz" class="contact-card">
+      <div class="contact-name">Dmitrij</div>
+      <div class="contact-role">Partnerský manažer · QRemembr.me</div>
+      <div class="contact-item"><div class="contact-icon">📞</div><div><div class="contact-detail-label">Telefon</div><div class="contact-detail-value"><a href="tel:+420721053895">+420 721 053 895</a></div></div></div>
+      <div class="contact-item"><div class="contact-icon">💬</div><div><div class="contact-detail-label">WhatsApp / Telegram</div><div class="contact-detail-value"><a href="https://wa.me/420721053895">+420 721 053 895</a></div></div></div>
+    </div>
+
+    <div id="contact-sk" class="contact-card" style="display:none">
+      <div class="contact-name">Dmitrij</div>
+      <div class="contact-role">Partnerský manažér · QRemembr.me</div>
+      <div class="contact-item"><div class="contact-icon">📞</div><div><div class="contact-detail-label">Telefón</div><div class="contact-detail-value"><a href="tel:+420721053895">+420 721 053 895</a></div></div></div>
+      <div class="contact-item"><div class="contact-icon">💬</div><div><div class="contact-detail-label">WhatsApp / Telegram</div><div class="contact-detail-value"><a href="https://wa.me/420721053895">+420 721 053 895</a></div></div></div>
+    </div>
+
+    <div id="contact-hu" class="contact-card" style="display:none">
+      <div class="contact-name">Valentyn</div>
+      <div class="contact-role">Partnermenedzser · QRemembr.me</div>
+      <div class="contact-item"><div class="contact-icon">📞</div><div><div class="contact-detail-label">Telefon</div><div class="contact-detail-value"><a href="tel:+36302456571">+36 30 245 6571</a></div></div></div>
+      <div class="contact-item"><div class="contact-icon">💬</div><div><div class="contact-detail-label">WhatsApp / Telegram</div><div class="contact-detail-value"><a href="https://wa.me/36302456571">+36 30 245 6571</a></div></div></div>
+    </div>
+
+    <div id="contact-ua" class="contact-card" style="display:none">
+      <div class="contact-name">Дар'я</div>
+      <div class="contact-role">Партнерський менеджер · QRemembr.me</div>
+      <div class="contact-item"><div class="contact-icon">📞</div><div><div class="contact-detail-label">Телефон</div><div class="contact-detail-value"><a href="tel:+380939230905">+380 93 923 09 05</a></div></div></div>
+      <div class="contact-item"><div class="contact-icon">💬</div><div><div class="contact-detail-label">WhatsApp / Telegram</div><div class="contact-detail-value"><a href="https://wa.me/380939230905">+380 93 923 09 05</a></div></div></div>
+    </div>
+
+    <div id="contact-au" class="contact-card" style="display:none">
+      <div class="contact-name">Denis</div>
+      <div class="contact-role">Partnership Manager · QRemembr.me</div>
+      <div class="contact-item"><div class="contact-icon">📞</div><div><div class="contact-detail-label">Phone</div><div class="contact-detail-value"><a href="tel:+61426057206">+61 4 2605 7206</a></div></div></div>
+      <div class="contact-item"><div class="contact-icon">💬</div><div><div class="contact-detail-label">WhatsApp / Telegram</div><div class="contact-detail-value"><a href="https://wa.me/61426057206">+61 4 2605 7206</a></div></div></div>
+    </div>
+
+    <!-- LEAD CAPTURE FORM -->
+    <div class="lead-form" id="lead-form-wrap">
+      <div id="lead-form-body">
+        <div class="form-divider">
+          <div class="form-divider-line"></div>
+          <div class="form-divider-text" id="form-divider-text">или оставьте заявку</div>
+          <div class="form-divider-line"></div>
+        </div>
+        <div class="lead-form-title" id="form-title">Оставьте заявку — <em>мы перезвоним</em></div>
+        <p class="lead-form-sub" id="form-sub">Заполните форму и партнёрский менеджер свяжется с вами в течение нескольких часов.</p>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label" id="label-name" for="f-name">Ваше имя</label>
+            <input class="form-input" id="f-name" type="text" placeholder="Иван Новак" autocomplete="name">
+          </div>
+          <div class="form-field">
+            <label class="form-label" id="label-business" for="f-business">Название мастерской</label>
+            <input class="form-input" id="f-business" type="text" placeholder="Kamenictví Novák" autocomplete="organization">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label" id="label-phone" for="f-phone">Телефон / WhatsApp</label>
+            <input class="form-input" id="f-phone" type="tel" placeholder="+420 000 000 000" autocomplete="tel">
+          </div>
+          <div class="form-field">
+            <label class="form-label" id="label-orders" for="f-orders">Заказов в год (примерно)</label>
+            <select class="form-select" id="f-orders">
+              <option value="" id="opt-select">— выберите —</option>
+              <option value="lt30" id="opt-lt30">до 30</option>
+              <option value="30-80" id="opt-3080">30 – 80</option>
+              <option value="80-150" id="opt-80150">80 – 150</option>
+              <option value="150+" id="opt-150">более 150</option>
+            </select>
+          </div>
+        </div>
+        <button class="form-submit" id="form-btn" onclick="submitForm()">
+          <span id="btn-text">Хочу узнать условия →</span>
+        </button>
+        <p class="form-note" id="form-note">Ваши данные в безопасности. Мы не передаём их третьим лицам и не рассылаем спам.</p>
+      </div>
+      <div class="form-success" id="lead-form-success">
+        <div class="form-success-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M4 11l5 5 9-9" stroke="#c9a84c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="form-success-title" id="success-title">Poptávka odeslána</div>
+        <p class="form-success-desc" id="success-desc">WhatsApp se právě otevřel s připravenou zprávou — stačí ji odeslat. Partnerský manažer se ozve co nejdříve.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo"><span class="q-char">Q</span>Remembr<span>.me</span></div>
+  <div class="footer-copy" data-t="footer_copy">© 2025 QRemembr.me · Digital Memories</div>
+</footer>
+
+<script>
+function scrollTo(id, e) {
+  e.preventDefault();
+  var el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Calculator data per language
+var calcData = {
+  cz:  { commission:875,   prefix:'',   suffix:'\u00a0Kč',  
+    label_orders:'Doporučení za rok',   label_clients:'doporučení',
+    label_income:'Váš příjem',          label_year:'ročně',
+    note:'Každé doporučení = 875 Kč. Žádná konverze, žádný výpočet — jen čistá provize za každého zákazníka.' },
+  sk:  { commission:30,    prefix:'',   suffix:'\u00a0€',   
+    label_orders:'Odporúčaní za rok',   label_clients:'odporúčaní',
+    label_income:'Váš príjem',          label_year:'ročne',
+    note:'Každé odporúčanie = 30 €. Žiadna konverzia, žiadny výpočet — len čistá provízia za každého zákazníka.' },
+  hu:  { commission:11250, prefix:'',   suffix:'\u00a0Ft',  
+    label_orders:'Ajánlás évente',      label_clients:'ajánlás',
+    label_income:'Az Ön bevétele',      label_year:'évente',
+    note:'Minden ajánlás = 11 250 Ft. Nincs konverzió, nincs számítás — csak tiszta jutalék minden ügyféltől.' },
+  ua:  { commission:625,   prefix:'',   suffix:'\u00a0грн', 
+    label_orders:'Рекомендацій на рік', label_clients:'рекомендацій',
+    label_income:'Ваш дохід',           label_year:'на рік',
+    note:'Кожна рекомендація = 625 грн. Без конверсій, без розрахунків — чиста комісія з кожного клієнта.' },
+  au:  { commission:90,    prefix:'$',  suffix:'\u00a0AUD', 
+    label_orders:'Referrals per year',  label_clients:'referrals',
+    label_income:'Your income',         label_year:'per year',
+    note:'Every referral = $90 AUD. No conversion, no calculations — just clean commission per client.' }
+};
+
+var calcCurrentKey = 'cz';
+
+function calcUpdate() {
+  var cd = calcData[calcCurrentKey] || calcData.cz;
+  var slider = document.getElementById('calc-slider');
+  if (!slider) return;
+  var orders = parseInt(slider.value);
+  var income = orders * cd.commission;
+
+  var fmt = function(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); };
+  var amountStr = cd.prefix + fmt(income) + cd.suffix;
+
+  var el = function(id) { return document.getElementById(id); };
+  if (el('calc-orders-display')) el('calc-orders-display').textContent = orders;
+  if (el('calc-clients')) el('calc-clients').textContent = orders;
+  if (el('calc-amount')) el('calc-amount').textContent = amountStr;
+
+  var pct = ((orders - 10) / (200 - 10)) * 100;
+  if (el('calc-fill')) el('calc-fill').style.width = pct + '%';
+}
+
+function calcSetLang(key) {
+  calcCurrentKey = key;
+  var cd = calcData[key] || calcData.cz;
+  var st = function(id, t) { var e = document.getElementById(id); if(e) e.textContent = t; };
+  st('calc-label-orders', cd.label_orders);
+  st('calc-label-income', cd.label_income);
+  st('calc-label-year',   cd.label_year);
+  st('calc-note',         cd.note);
+  calcUpdate();
+}
+
+const T = {
+  cz: {
+    nav_cta:'Chci spolupracovat', hero_tag:'Pro kamenictví a pohřební služby',
+    hero_title:'Zvyšte svůj průměrný příjem za zakázku<br><em>bez extra práce</em>',
+    hero_desc:'Stačí zmínit jednu větu zákazníkovi. O vše ostatní se postaráme my — a každý měsíc dostanete provizi navíc.',
+    btn_contact:'Chci vědět více', btn_how:'Jak to funguje →',
+    phone_bio:'„Celý život zasvětil rodině a práci. Vzpomínáme s láskou."',
+    phone_photos_label:'Fotografie', phone_qr_text:' Naskenujte pro vzpomínky',
+    steps_tag:'Jak to funguje', steps_title:'Tři kroky.<br><em>Žádná starost.</em>',
+    step1_title:'Vy zmíníte', step1_desc:'Při objednávce náhrobku řeknete zákazníkovi jednu větu: „Můžeme přidat i digitální stránku se vzpomínkami." To je vše co od vás potřebujeme.',
+    step2_title:'My vytvoříme', step2_desc:'Zákazník nás kontaktuje sám. My vytvoříme celou stránku — fotografie, životopis, oblíbená hudba. Hotový vektorový soubor QR kódu připravený k rytí zašleme přímo vám do dílny. Vy nemusíte dělat nic.',
+    step3_title:'Vy inkasujete', step3_desc:'Za každé doporučení dostanete provizi přímo na účet. Žádné papíry, žádné závazky. Jen čistý přivýdělek.',
+    earn_tag:'Kolik vyděláte', earn_title:'Kolik vám přinese <em>spolupráce?</em>',
+    earn_note:'Průměrné kamenické studio vyřídí 80–150 zakázek ročně. I když doporučíte jen každého třetího zákazníka — to je desítky tisíc korun ročně navíc, bez jediné extra hodiny práce.',
+    earn_amount:'875 Kč', earn_per:'vaše provize z každé zakázky (cena služby 3 500 Kč)',
+    earn_col1:'Zakázek / rok', earn_col2:'Váš příjem',
+    earn_r1l:'10 doporučení', earn_r1v:'8 750 Kč',
+    earn_r2l:'30 doporučení', earn_r2v:'26 250 Kč',
+    earn_r3l:'60 doporučení', earn_r3v:'52 500 Kč',
+    demo_tag:'Ukázka produktu', demo_title:'Toto uvidí zákazník<br><em>po naskenování QR kódu</em>',
+    demo_desc:'Elegantní stránka s fotografiemi, životopisem, oblíbenou hudbou a knihou vzpomínek. Přístupná kdykoliv — z telefonu, tabletu i počítače.',
+    demo_url:'QRemembr.me/karel-novak-1948-2024',
+    demo_person_dates:'1948 · Praha — 2024 · Praha',
+    demo_person_name:'Karel<br><em>Novák</em>',
+    demo_bio:'Karel Novák se narodil v Praze a celý svůj život zasvětil rodině. Byl milujícím manželem, otcem a dědečkem. Vzpomínáme s láskou a vděčností.',
+    phone_dates:'1948 · Praha — 2024 · Praha',
+    phone_name:'Karel<br><em>Novák</em>',
+    contact_tag:'Kontakt', contact_title:'Začněme <em>spolupracovat</em>',
+    contact_desc:'Zavolejte nebo napište. Vysvětlíme vše za pět minut a připravíme podmínky na míru vašemu studiu.',
+    footer_copy:'© 2025 QRemembr.me · Digitální vzpomínky'
+  },
+  sk: {
+    nav_cta:'Chcem spolupracovať', hero_tag:'Pre kamenárstva a pohrebné služby',
+    hero_title:'Zvýšte váš priemerný príjem za zákazku<br><em>bez extra práce</em>',
+    hero_desc:'Stačí povedať zákazníkovi jednu vetu. O všetko ostatné sa postaráme my — a každý mesiac dostanete províziu navyše.',
+    btn_contact:'Chcem vedieť viac', btn_how:'Ako to funguje →',
+    phone_bio:'„Celý život zasvätil rodine a práci. Spomíname s láskou."',
+    phone_photos_label:'Fotografie', phone_qr_text:' Naskenujte pre spomienky',
+    steps_tag:'Ako to funguje', steps_title:'Tri kroky.<br><em>Žiadna starosť.</em>',
+    step1_title:'Vy zmienite', step1_desc:'Pri objednávke náhrobku poviete zákazníkovi jednu vetu: „Môžeme pridať aj digitálnu stránku so spomienkami." To je všetko čo od vás potrebujeme.',
+    step2_title:'My vytvoríme', step2_desc:'Zákazník nás kontaktuje sám. My vytvoríme celú stránku — fotografie, životopis, obľúbená hudba. Hotový vektorový súbor QR kódu pripravený na gravírovanie zašleme priamo vám do dielne. Vy nemusíte robiť nič.',
+    step3_title:'Vy inkasujete', step3_desc:'Za každé odporúčanie dostanete províziu priamo na účet. Žiadne papiere, žiadne záväzky. Len čistý príjom navyše.',
+    earn_tag:'Koľko zarobíte', earn_title:'Koľko vám prinesie <em>spolupráca?</em>',
+    earn_note:'Priemerné kamenárstvo vybavuje 80–150 zákaziek ročne. Aj keď odporučíte len každého tretieho zákazníka — to sú stovky eur ročne navyše, bez jedinej extra hodiny práce.',
+    earn_amount:'30 €', earn_per:'vaša provízia z každej zákazky (cena služby 119 €)',
+    earn_col1:'Zákaziek / rok', earn_col2:'Váš príjem',
+    earn_r1l:'10 odporúčaní', earn_r1v:'300 €',
+    earn_r2l:'30 odporúčaní', earn_r2v:'900 €',
+    earn_r3l:'60 odporúčaní', earn_r3v:'1 800 €',
+    demo_tag:'Ukážka produktu', demo_title:'Toto uvidí zákazník<br><em>po naskenovaní QR kódu</em>',
+    demo_desc:'Elegantná stránka s fotografiami, životopisom, obľúbenou hudbou a knihou spomienok. Prístupná kedykoľvek — z telefónu, tabletu aj počítača.',
+    demo_url:'QRemembr.me/jan-horvath-1951-2024',
+    demo_person_dates:'1951 · Bratislava — 2024 · Bratislava',
+    demo_person_name:'Ján<br><em>Horváth</em>',
+    demo_bio:'Ján Horváth sa narodil v Bratislave a celý život pracoval ako učiteľ. Bol milovaným otcom, starým otcom a priateľom. Spomíname naň s láskou a vďačnosťou.',
+    phone_dates:'1951 · Bratislava — 2024 · Bratislava',
+    phone_name:'Ján<br><em>Horváth</em>',
+    contact_tag:'Kontakt', contact_title:'Začnime <em>spolupracovať</em>',
+    contact_desc:'Zavolajte alebo napíšte. Vysvetlíme všetko za päť minút a pripravíme podmienky na mieru vášmu štúdiu.',
+    footer_copy:'© 2025 QRemembr.me · Digitálne spomienky'
+  },
+  hu: {
+    nav_cta:'Együttműködjünk', hero_tag:'Sírkőkészítőknek és temetkezési vállalkozóknak',
+    hero_title:'Növelje átlagos megrendelésenkénti bevételét<br><em>extra munka nélkül</em>',
+    hero_desc:'Elég egyetlen mondatot mondani az ügyfélnek. A többiről mi gondoskodunk — és minden hónapban jutalékot kap.',
+    btn_contact:'Többet szeretnék tudni', btn_how:'Hogyan működik →',
+    phone_bio:'„Egész életét a családjának és munkájának szentelte. Szeretettel emlékezünk."',
+    phone_photos_label:'Fényképek', phone_qr_text:' Szkennelje be az emlékekért',
+    steps_tag:'Hogyan működik', steps_title:'Három lépés.<br><em>Semmi gond.</em>',
+    step1_title:'Ön megemlíti', step1_desc:'A sírkő megrendelésekor mond egy mondatot: „Tudtuk, hogy digitális emlékoldalt is csatolhatunk a sírkőhöz?" Ez az összes, amit kérünk Öntől.',
+    step2_title:'Mi elkészítünk mindent', step2_desc:'Az ügyfél közvetlenül felveszi velünk a kapcsolatot. Mi elkészítjük az egész oldalt — fényképek, életrajz, kedvenc zene. A gravírozásra kész vektoros QR-kód fájlt közvetlenül az Ön műhelyébe küldjük. Önnek semmi dolga.',
+    step3_title:'Ön megkapja a jutalékot', step3_desc:'Minden ajánlás után jutalékot utalunk közvetlenül a számlájára. Papírmunka nélkül, kötelezettség nélkül. Csak tiszta pluszjövedelem.',
+    earn_tag:'Mennyit keres', earn_title:'Mennyit hoz az <em>együttműködés?</em>',
+    earn_note:'Egy átlagos sírkőkészítő műhely évente 80–150 megrendelést teljesít. Ha minden harmadik ügyfelet ajánl — ez évi több százezer forint pluszjövedelem, egyetlen extra munkaóra nélkül.',
+    earn_amount:'11 250 Ft', earn_per:'az Ön jutaléka megrendelésenként (szolgáltatás ára 45 000 Ft)',
+    earn_col1:'Ajánlás / év', earn_col2:'Az Ön bevétele',
+    earn_r1l:'10 ajánlás', earn_r1v:'112 500 Ft',
+    earn_r2l:'30 ajánlás', earn_r2v:'337 500 Ft',
+    earn_r3l:'60 ajánlás', earn_r3v:'675 000 Ft',
+    demo_tag:'Termékminta', demo_title:'Ezt látja az ügyfél<br><em>a QR kód beolvasása után</em>',
+    demo_desc:'Elegáns oldal fényképekkel, életrajzzal, kedvenc zenével és emlékkönyvvel. Bármikor elérhető — telefonról, tabletről és számítógépről.',
+    demo_url:'QRemembr.me/kovacs-istvan-1950-2024',
+    demo_person_dates:'1950 · Budapest — 2024 · Budapest',
+    demo_person_name:'Kovács<br><em>István</em>',
+    demo_bio:'Kovács István Budapesten született és egész életét a családjának és munkájának szentelte. Szerető férj, gondoskodó apa és boldog nagyapa volt. Szeretettel emlékezünk rá.',
+    phone_dates:'1950 · Budapest — 2024 · Budapest',
+    phone_name:'Kovács<br><em>István</em>',
+    contact_tag:'Kapcsolat', contact_title:'Kezdjük el az <em>együttműködést</em>',
+    contact_desc:'Hívjon vagy írjon. Öt perc alatt elmagyarázunk mindent, és az Ön műhelyére szabott feltételeket készítünk.',
+    footer_copy:'© 2025 QRemembr.me · Digitális emlékek'
+  },
+  ua: {
+    nav_cta:'Хочу співпрацювати', hero_tag:'Для майстерень та ритуальних служб',
+    hero_title:'Збільшіть середній дохід із кожного замовлення<br><em>без зайвої роботи</em>',
+    hero_desc:'Достатньо сказати клієнту одну фразу. Про все інше подбаємо ми — а ви щомісяця отримуєте комісію.',
+    btn_contact:'Хочу дізнатися більше', btn_how:'Як це працює →',
+    phone_bio:'«Все своє життя він присвятив родині та праці. Пам\'ятаємо з любов\'ю.»',
+    phone_photos_label:'Фотографії', phone_qr_text:' Скануйте для спогадів',
+    steps_tag:'Як це працює', steps_title:'Три кроки.<br><em>Жодних турбот.</em>',
+    step1_title:'Ви згадуєте', step1_desc:'При замовленні пам\'ятника кажете клієнту одну фразу: «Можемо додати цифрову сторінку зі спогадами». Більше від вас нічого не потрібно.',
+    step2_title:'Ми створюємо', step2_desc:'Клієнт звʼязується з нами сам. Ми створюємо всю сторінку — фотографії, біографія, улюблена музика. Готовий векторний файл QR-коду для гравірування надсилаємо напряму у вашу майстерню. Вам нічого робити.',
+    step3_title:'Ви отримуєте', step3_desc:'За кожну рекомендацію отримуєте комісію прямо на рахунок. Без паперів, без зобов\'язань. Тільки чистий додатковий дохід.',
+    earn_tag:'Скільки заробите', earn_title:'Скільки принесе <em>співпраця?</em>',
+    earn_note:'Середня майстерня виконує 80–150 замовлень на рік. Якщо рекомендуватимете хоча б кожного третього клієнта — це тисячі гривень щомісяця без жодної зайвої години роботи.',
+    earn_amount:'625 грн', earn_per:'ваша комісія з кожного замовлення (ціна послуги 2 500 грн)',
+    earn_col1:'Замовлень / рік', earn_col2:'Ваш дохід',
+    earn_r1l:'10 рекомендацій', earn_r1v:'6 250 грн',
+    earn_r2l:'30 рекомендацій', earn_r2v:'18 750 грн',
+    earn_r3l:'60 рекомендацій', earn_r3v:'37 500 грн',
+    demo_tag:'Зразок продукту', demo_title:'Це побачить клієнт<br><em>після сканування QR-коду</em>',
+    demo_desc:'Елегантна сторінка з фотографіями, біографією, улюбленою музикою та книгою спогадів. Доступна будь-коли — з телефону, планшета чи комп\'ютера.',
+    demo_url:'QRemembr.me/mykola-kovalenko-1952-2024',
+    demo_person_dates:'1952 · Одеса — 2024 · Одеса',
+    demo_person_name:'Микола<br><em>Коваленко</em>',
+    demo_bio:'Микола Коваленко народився в Одесі і все своє життя присвятив родині та морській справі. Був люблячим чоловіком, батьком і дідусем. Пам\'ятаємо з любов\'ю.',
+    phone_dates:'1952 · Одеса — 2024 · Одеса',
+    phone_name:'Микола<br><em>Коваленко</em>',
+    contact_tag:'Контакт', contact_title:'Почнімо <em>співпрацювати</em>',
+    contact_desc:'Зателефонуйте або напишіть. За п\'ять хвилин пояснимо все і підготуємо умови під вашу майстерню.',
+    footer_copy:'© 2025 QRemembr.me · Цифрова пам\'ять'
+  },
+  au: {
+    nav_cta:'Let\'s work together', hero_tag:'For monumental masons & funeral directors',
+    hero_title:'Increase your average order value<br><em>without extra work</em>',
+    hero_desc:'Just say one sentence to your client. We handle everything else — and you receive a commission every month.',
+    btn_contact:'Learn more', btn_how:'How it works →',
+    phone_bio:'"He devoted his whole life to family and work. Remembered with love."',
+    phone_photos_label:'Photos', phone_qr_text:' Scan for memories',
+    steps_tag:'How it works', steps_title:'Three steps.<br><em>No hassle.</em>',
+    step1_title:'You mention it', step1_desc:'When taking a headstone order, say one sentence: "We can also add a digital memorial page to the headstone." That\'s all we need from you.',
+    step2_title:'We create everything', step2_desc:'The client contacts us directly. We build the entire page — photos, biography, favourite music. We send the print-ready vector QR code file straight to your workshop, ready for engraving. You don\'t lift a finger.',
+    step3_title:'You get paid', step3_desc:'For every referral, we transfer your commission directly. No paperwork, no obligations. Just clean extra income.',
+    earn_tag:'What you earn', earn_title:'How much can the <em>partnership earn you?</em>',
+    earn_note:'The average monumental mason handles 80–150 orders per year. Refer just every third client and that\'s thousands of dollars a year — without a single extra hour of work.',
+    earn_amount:'$90 AUD', earn_per:'your commission per order (service price $350 AUD)',
+    earn_col1:'Referrals / year', earn_col2:'Your income',
+    earn_r1l:'10 referrals', earn_r1v:'$900 AUD',
+    earn_r2l:'30 referrals', earn_r2v:'$2 700 AUD',
+    earn_r3l:'60 referrals', earn_r3v:'$5 400 AUD',
+    demo_tag:'Product demo', demo_title:'What the client sees<br><em>after scanning the QR code</em>',
+    demo_desc:'An elegant page with photos, biography, favourite music and a book of condolences. Accessible anytime — from phone, tablet or computer.',
+    demo_url:'QRemembr.me/robert-thompson-1949-2024',
+    demo_person_dates:'1949 · Sydney — 2024 · Sydney',
+    demo_person_name:'Robert<br><em>Thompson</em>',
+    demo_bio:'Robert Thompson was born in Sydney and spent his life devoted to his family and his love of the ocean. A caring husband, father and grandfather. Forever in our hearts.',
+    phone_dates:'1949 · Sydney — 2024 · Sydney',
+    phone_name:'Robert<br><em>Thompson</em>',
+    contact_tag:'Contact', contact_title:'Let\'s start <em>working together</em>',
+    contact_desc:'Call or message us. We\'ll explain everything in five minutes and tailor the partnership terms to your business.',
+    footer_copy:'© 2025 QRemembr.me · Digital Memories'
+  }
+};
+
+const formText = {
+  cz: {
+    divider:'nebo zanechte poptávku', title:'Zanechte poptávku — <em>ozveme se</em>',
+    sub:'Vyplňte formulář a partnerský manažer se s vámi spojí do několika hodin.',
+    labelName:'Vaše jméno', labelBusiness:'Název kamenictví', labelPhone:'Telefon / WhatsApp',
+    labelOrders:'Zakázek ročně (přibližně)',
+    optSelect:'— vyberte —', optLt30:'do 30', opt3080:'30 – 80', opt80150:'80 – 150', opt150:'více než 150',
+    btn:'Chci znát podmínky →',
+    note:'Vaše data jsou v bezpečí. Nepředáváme je třetím stranám ani nezasíláme spam.',
+    successTitle:'Poptávka odeslána',
+    successDesc:'WhatsApp se právě otevřel s připravenou zprávou — stačí ji odeslat. Partnerský manažer se ozve co nejdříve.'
+  },
+  sk: {
+    divider:'alebo zanechajte dopyt', title:'Zanechajte dopyt — <em>ozveme sa</em>',
+    sub:'Vyplňte formulár a partnerský manažér sa s vami spojí do niekoľkých hodín.',
+    labelName:'Vaše meno', labelBusiness:'Názov kamenárstva', labelPhone:'Telefón / WhatsApp',
+    labelOrders:'Zákaziek ročne (približne)',
+    optSelect:'— vyberte —', optLt30:'do 30', opt3080:'30 – 80', opt80150:'80 – 150', opt150:'viac ako 150',
+    btn:'Chcem poznať podmienky →',
+    note:'Vaše dáta sú v bezpečí. Neposkytujeme ich tretím stranám ani nezasielame spam.',
+    successTitle:'Dopyt odoslaný',
+    successDesc:'WhatsApp sa práve otvoril s pripravenou správou — stačí ju odoslať. Partnerský manažér sa ozve čo najskôr.'
+  },
+  hu: {
+    divider:'vagy küldjön érdeklődést', title:'Küldjön érdeklődést — <em>visszahívjuk</em>',
+    sub:'Töltse ki az űrlapot, és a partnermenedzser néhány órán belül felveszi Önnel a kapcsolatot.',
+    labelName:'Az Ön neve', labelBusiness:'Műhely neve', labelPhone:'Telefon / WhatsApp',
+    labelOrders:'Megrendelés évente (kb.)',
+    optSelect:'— válasszon —', optLt30:'30 alatt', opt3080:'30 – 80', opt80150:'80 – 150', opt150:'több mint 150',
+    btn:'Szeretném megismerni a feltételeket →',
+    note:'Adatai biztonságban vannak. Nem adjuk át harmadik félnek, és nem küldünk spam üzeneteket.',
+    successTitle:'Érdeklődés elküldve',
+    successDesc:'A WhatsApp most megnyílt az előre kitöltött üzenettel — csak küldje el. A partnermenedzser mielőbb visszajelentkezik.'
+  },
+  ua: {
+    divider:'або залиште заявку', title:'Залиште заявку — <em>ми передзвонимо</em>',
+    sub:'Заповніть форму, і партнерський менеджер зв\'яжеться з вами протягом кількох годин.',
+    labelName:'Ваше ім\'я', labelBusiness:'Назва майстерні', labelPhone:'Телефон / WhatsApp',
+    labelOrders:'Замовлень на рік (приблизно)',
+    optSelect:'— оберіть —', optLt30:'до 30', opt3080:'30 – 80', opt80150:'80 – 150', opt150:'понад 150',
+    btn:'Хочу дізнатися умови →',
+    note:'Ваші дані в безпеці. Ми не передаємо їх третім особам і не надсилаємо спам.',
+    successTitle:'Заявку надіслано',
+    successDesc:'WhatsApp щойно відкрився з готовим повідомленням — просто надішліть його. Менеджер зв\'яжеться якнайшвидше.'
+  },
+  au: {
+    divider:'or send an enquiry', title:'Send an enquiry — <em>we\'ll call you back</em>',
+    sub:'Fill in the form and a partnership manager will be in touch within a few hours.',
+    labelName:'Your name', labelBusiness:'Business name', labelPhone:'Phone / WhatsApp',
+    labelOrders:'Orders per year (approx.)',
+    optSelect:'— select —', optLt30:'under 30', opt3080:'30 – 80', opt80150:'80 – 150', opt150:'more than 150',
+    btn:'I\'d like to know the terms →',
+    note:'Your data is safe. We do not share it with third parties or send spam.',
+    successTitle:'Enquiry sent',
+    successDesc:'WhatsApp just opened with a pre-filled message — just hit send. A partnership manager will get back to you shortly.'
+  }
+};
+
+function updateFormLang(lang) {
+  const f = formText[lang];
+  if (!f) return;
+  const s = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  s('form-divider-text', f.divider);
+  s('form-title', f.title);
+  s('form-sub', f.sub);
+  s('label-name', f.labelName);
+  s('label-business', f.labelBusiness);
+  s('label-phone', f.labelPhone);
+  s('label-orders', f.labelOrders);
+  s('opt-select', f.optSelect);
+  s('opt-lt30', f.optLt30);
+  s('opt-3080', f.opt3080);
+  s('opt-80150', f.opt80150);
+  s('opt-150', f.opt150);
+  s('btn-text', f.btn);
+  s('form-note', f.note);
+  s('success-title', f.successTitle);
+  s('success-desc', f.successDesc);
+  const ph = { cz:['Jan Novák','Kamenictví Novák','+420 000 000 000'], sk:['Ján Horváth','Kamenárstvo Horváth','+421 000 000 000'], hu:['Kovács István','Kovács Sírkőkészítő Kft.','+36 00 000 0000'], ua:['Микола Ковальов','Майстерня Ковальов','+380 00 000 0000'], au:['Robert Thompson','Thompson Monuments','+61 4 0000 0000'] };
+  const p = ph[lang] || ph.cz;
+  const fn = document.getElementById('f-name'); if (fn) fn.placeholder = p[0];
+  const fb = document.getElementById('f-business'); if (fb) fb.placeholder = p[1];
+  const fp = document.getElementById('f-phone'); if (fp) fp.placeholder = p[2];
+}
+
+function fixQR() {
+  document.querySelectorAll('[data-t]').forEach(function(el) {
+    if (el.innerHTML.indexOf('QR') !== -1) {
+      el.innerHTML = el.innerHTML.replace(/QR/g, '<span class="q-fix">QR</span>');
+    }
+  });
+}
+
+function setLang(lang) {
+  const t = T[lang];
+  if (!t) return;
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const k = el.getAttribute('data-t');
+    if (t[k] !== undefined) el.innerHTML = t[k];
+  });
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent === lang.toUpperCase());
+  });
+  document.documentElement.lang = lang;
+  ['cz','sk','hu','ua','au'].forEach(l => {
+    const card = document.getElementById('contact-' + l);
+    if (card) card.style.display = (l === lang) ? 'block' : 'none';
+  });
+  updateFormLang(lang);
+
+  // Demo button labels
+  var demoLabels = {
+    cz:['Režim demo','Zobrazit demo zákazníkovi'],
+    sk:['Režim demo','Zobraziť demo zákazníkovi'],
+    hu:['Demo mód','Bemutató megnyitása'],
+    ua:['Режим демо','Показати демо клієнту'],
+    au:['Demo mode','Show demo to client']
+  };
+  var dl = demoLabels[lang] || demoLabels.cz;
+  var ndl = document.getElementById('nav-demo-label'); if(ndl) ndl.textContent = dl[0];
+  var fdl = document.getElementById('float-demo-label'); if(fdl) fdl.textContent = dl[1];
+
+  // Calculator
+  calcSetLang(lang);
+  fixQR();
+}
+
+// Init on load
+window.addEventListener('load', function() { calcUpdate(); });
+
+function submitForm() {
+  var name     = document.getElementById('f-name').value.trim();
+  var phone    = document.getElementById('f-phone').value.trim();
+  var business = document.getElementById('f-business').value.trim();
+  var orders   = document.getElementById('f-orders').value;
+
+  // Highlight empty required fields
+  if (!name || !phone) {
+    [document.getElementById('f-name'), document.getElementById('f-phone')].forEach(function(el) {
+      if (!el.value.trim()) {
+        el.style.borderColor = 'rgba(201,100,76,0.7)';
+        setTimeout(function() { el.style.borderColor = ''; }, 2000);
+      }
+    });
+    return;
+  }
+
+  // WhatsApp numbers per language
+  var waNumbers = { cz:'420721053895', sk:'420721053895', hu:'36302456571', ua:'380939230905', au:'61426057206' };
+
+  // Message templates per language
+  var templates = {
+    cz: '🤝 Nová poptávka – QRemembr.me\n\n👤 Jméno: ' + name + '\n🏢 Kamenictví: ' + (business||'—') + '\n📞 Telefon: ' + phone + '\n📦 Zakázek/rok: ' + (orders||'—'),
+    sk: '🤝 Nová poptávka – QRemembr.me\n\n👤 Meno: ' + name + '\n🏢 Kamenárstvo: ' + (business||'—') + '\n📞 Telefón: ' + phone + '\n📦 Zákaziek/rok: ' + (orders||'—'),
+    hu: '🤝 Új érdeklődés – QRemembr.me\n\n👤 Név: ' + name + '\n🏢 Műhely: ' + (business||'—') + '\n📞 Telefon: ' + phone + '\n📦 Megrendelés/év: ' + (orders||'—'),
+    ua: '🤝 Нова заявка – QRemembr.me\n\n👤 Ім\'я: ' + name + '\n🏢 Майстерня: ' + (business||'—') + '\n📞 Телефон: ' + phone + '\n📦 Замовлень/рік: ' + (orders||'—'),
+    au: '🤝 New enquiry – QRemembr.me\n\n👤 Name: ' + name + '\n🏢 Business: ' + (business||'—') + '\n📞 Phone: ' + phone + '\n📦 Orders/year: ' + (orders||'—')
+  };
+
+  var lang = calcCurrentKey || 'cz';
+  var number  = waNumbers[lang]  || waNumbers.cz;
+  var message = templates[lang]  || templates.cz;
+  var waUrl   = 'https://wa.me/' + number + '?text=' + encodeURIComponent(message);
+
+  // Show success state
+  var btn = document.getElementById('form-btn');
+  btn.disabled = true;
+  var successLabels = { cz:'Odesíláme…', sk:'Odosiela sa…', hu:'Küldés…', ua:'Надсилаємо…', au:'Sending…' };
+  btn.innerHTML = '<span>' + (successLabels[lang]||'…') + '</span>';
+
+  // Brief delay so user sees feedback, then open WhatsApp
+  setTimeout(function() {
+    window.open(waUrl, '_blank');
+    // Show success panel
+    document.getElementById('lead-form-body').style.display = 'none';
+    var succ = document.getElementById('lead-form-success');
+    succ.style.display = 'block';
+    succ.style.animation = 'fadeUp 0.5s forwards';
+  }, 400);
+}
+
+// ══ MEMORIAL PAGE JS ══
+
+// Profanity filter — covers CZ/SK/HU/UA/EN (most common slurs, sanitised list)
+const BAD_WORDS = [
+  // CZ/SK
+  'kurva','píča','pica','hovno','debil','srát','zkurvit','přijebal','zkurvysyn','zasraný','hovado',
+  'prdel','hnojs','kretén','blbec','hajzl','čurat','píčus','picat','kokot','šukat',
+  // HU
+  'kurva','bassza','fasz','pina','bazmeg','szar','kibaszott','rohadék','büdös','picsába',
+  // UA/RU
+  'хуй','пизда','блядь','ёбаный','сука','мудак','пиздец','заебал','ёб','єбать','шльоха',
+  'хуйня','залупа','ёбла','піздець','шлюха',
+  // EN
+  'fuck','shit','cunt','bitch','asshole','bastard','dick','cock','pussy'
+];
+
+function memHasProfanity(text) {
+  const lower = text.toLowerCase().replace(/[0@]/g,'o').replace(/[1!]/g,'i').replace(/\s+/g,' ');
+  return BAD_WORDS.some(w => lower.includes(w));
+}
+
+function memPlayTrack(el) {
+  document.querySelectorAll('.mem-track').forEach(t => {
+    t.classList.remove('playing');
+    t.querySelector('.mem-track-btn').innerHTML = '<svg width="12" height="14" viewBox="0 0 12 14" fill="none"><path d="M2 1l9 6-9 6V1z" fill="rgba(201,168,76,0.6)"/></svg>';
+  });
+  el.classList.add('playing');
+  el.querySelector('.mem-track-btn').innerHTML = '<svg width="12" height="14" viewBox="0 0 12 14" fill="none"><rect x="1" y="1" width="3" height="12" rx="1" fill="#c9a84c"/><rect x="8" y="1" width="3" height="12" rx="1" fill="#c9a84c"/></svg>';
+}
+
+function memScroll(id, btn) {
+  document.querySelectorAll('.mem-nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  var el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+var candleLit = false;
+function memLightCandle(btn) {
+  candleLit = !candleLit;
+  var span = document.getElementById('mem-candle-btn-text');
+  if (candleLit) {
+    btn.style.borderColor = 'rgba(201,168,76,0.6)';
+    btn.style.color = '#c9a84c';
+    if (span) span.textContent = memGetT('candle_lit');
+  } else {
+    btn.style.borderColor = '';
+    btn.style.color = '';
+    if (span) span.textContent = memGetT('candle_btn');
+  }
+}
+
+function memSubmit() {
+  var name = document.getElementById('mem-inp-name').value.trim();
+  var msg  = document.getElementById('mem-inp-msg').value.trim();
+  var warn = document.getElementById('mem-filter-warn');
+  warn.style.display = 'none';
+  if (!name || !msg) {
+    if (!name) { var n = document.getElementById('mem-inp-name'); n.style.borderColor='rgba(201,100,76,0.7)'; setTimeout(()=>n.style.borderColor='',2000); }
+    if (!msg)  { var m = document.getElementById('mem-inp-msg');  m.style.borderColor='rgba(201,100,76,0.7)'; setTimeout(()=>m.style.borderColor='',2000); }
+    return;
+  }
+  if (memHasProfanity(name) || memHasProfanity(msg)) {
+    warn.style.display = 'block';
+    return;
+  }
+  // Success: show pending notice
+  var btn = document.getElementById('mem-btn-submit');
+  btn.disabled = true;
+  btn.textContent = '✓ ' + memGetT('submitted');
+  btn.style.background = 'rgba(201,168,76,0.2)';
+  btn.style.color = '#c9a84c';
+  document.getElementById('mem-inp-name').value = '';
+  document.getElementById('mem-inp-msg').value = '';
+}
+
+// Memorial localisation data
+var memL = {
+  cz: {
+    tagline:'Milovaný manžel, otec a dědeček',
+    nav:['Fotografie','Životopis','Hudba','Vzpomínky'],
+    gallery_tag:'Fotografie', gallery_title:'Vzpomínky <em>v obrazech</em>', gallery_count:'6 fotografií · Klikněte pro zobrazení',
+    bio_tag:'Životopis', bio_title:'Příběh <em>jednoho života</em>',
+    bio:'Karel Novák se narodil 12. března 1948 v Praze a celý svůj život zasvětil rodině a práci. Byl milujícím manželem, starostlivým otcem a šťastným dědečkem. Ve volném čase rád zahradničil a četl historické romány.',
+    tl:['1948','1966','1971','1974','1976','2005','2024'],
+    tlt:['Narození','Maturita','Inženýrský titul','Svatba','Otcem','Odchod do důchodu','Odchod'],
+    tld:['Praha, Česká republika','Střední průmyslová škola strojní, Praha','ČVUT v Praze, Fakulta strojní','Sňatek s Marií Novákovou','Narodil se syn Tomáš, v roce 1980 dcera Jana','Po 34 letech oddané služby ve strojírenství','Praha, obklopen rodinou'],
+    music_tag:'Oblíbená hudba', music_title:'Melodie, které <em>miloval</em>',
+    tracks:[
+      {title:'Má vlast — Vltava', artist:'Bedřich Smetana', dur:'12:04', sp:'https://open.spotify.com/track/5kEKfMmjEFiGKfwjKJAjc9', yt:'https://www.youtube.com/watch?v=vOvXhyldUko'},
+      {title:'Novosvětská symfonie, 2. věta', artist:'Antonín Dvořák', dur:'11:42', sp:'https://open.spotify.com/track/6lRBEMRdFpHWpOzBGTrDWZ', yt:'https://www.youtube.com/watch?v=0I4sHjKFr_0'},
+      {title:'Měsíčku na nebi hlubokém', artist:'Dvořák — Rusalka', dur:'5:51', sp:'https://open.spotify.com/track/4hbGpUnFf0JRoFWCTQSaBu', yt:'https://www.youtube.com/watch?v=TFFVJ0oBFe0'},
+      {title:'Kde domov můj', artist:'František Škroup', dur:'2:03', sp:'https://open.spotify.com/track/0j5IezHpuFnaCXLF9xuEJD', yt:'https://www.youtube.com/watch?v=7Z8QEbOeH3I'}
+    ],
+    cond_tag:'Kniha vzpomínek', cond_title:'Slova <em>blízkých</em>',
+    mod_title:'Moderovaný obsah', mod_desc:'Všechny příspěvky jsou před zveřejněním schváleny rodinou. Nevhodný obsah je automaticky filtrován.',
+    conds:[
+      {init:'M', name:'Marie Dvořáková', date:'14. března 2024', text:'„Karel byl vždy tím nejlaskavějším člověkem, jakého jsem znala. Jeho úsměv a moudrost budou chybět celé naší rodině."', candle:true},
+      {init:'P', name:'Petr Holub', date:'15. března 2024', text:'„Pracoval jsem s Karlem 20 let a byl to nejlepší kolega, jakého si lze přát. Profesionál se zlatým srdcem."', candle:false},
+      {init:'L', name:'Lenka a Tomáš Novákovi', date:'16. března 2024', text:'„Dědo, díky za všechny příběhy a za to, že jsi nás naučil milovat přírodu. Budeme na tebe vzpomínat každý den."', candle:true}
+    ], cond_candle:'Zapálena svíčka',
+    form_title:'Zanechte <em>vzpomínku</em>', label_name:'Vaše jméno', label_photo:'Přiložit foto (volitelně)',
+    upload:'Vybrat soubor', label_msg:'Vaše vzpomínka nebo slova útěchy', placeholder_msg:'Napište pár slov...',
+    submit_btn:'Odeslat ke schválení →', candle_btn:'Zapálit svíčku', candle_lit:'Svíčka zapálena',
+    submitted:'Odesláno', form_note:'Váš příspěvek bude zaslán rodině ke schválení.',
+    filter_warn:'Příspěvek obsahuje nevhodná slova a nemůže být odeslán.',
+    share_label:'QRemembr.me · Digitální vzpomínky', share_link:'Sdílet odkaz', share_qr:'QR kód'
+  },
+  sk: {
+    tagline:'Milovaný manžel, otec a starý otec',
+    nav:['Fotografie','Životopis','Hudba','Spomienky'],
+    gallery_tag:'Fotografie', gallery_title:'Spomienky <em>v obrazoch</em>', gallery_count:'6 fotografií · Kliknite pre zobrazenie',
+    bio_tag:'Životopis', bio_title:'Príbeh <em>jedného života</em>',
+    bio:'Ján Horváth sa narodil 5. apríla 1951 v Bratislave a celý život pracoval ako učiteľ. Bol milovaným otcom, starým otcom a priateľom. Spomíname naň s láskou a vďačnosťou.',
+    tl:['1951','1969','1975','1979','1982','2006','2024'],
+    tlt:['Narodenie','Maturita','Sobáš','Otcom','Učiteľom roka','Odchod do dôchodku','Odchod'],
+    tld:['Bratislava, Slovensko','Gymnázium J. A. Komenského','Sobáš s Annou Horváthovou','Narodila sa dcéra Eva','Ocenený za pedagogickú prácu','Po 35 rokoch vo vzdelávaní','Bratislava, obklopený rodinou'],
+    music_tag:'Obľúbená hudba', music_title:'Melódie, ktoré <em>miloval</em>',
+    tracks:[
+      {title:'Tečie voda, tečie', artist:'Ľudová pieseň', dur:'2:48', sp:'https://open.spotify.com/search/slovenská%20ľudová%20pieseň', yt:'https://www.youtube.com/results?search_query=tečie+voda+tečie+ľudová'},
+      {title:'Červená sa červená', artist:'Slovenská ľudová', dur:'3:10', sp:'https://open.spotify.com/search/slovenská+ľudová+hudba', yt:'https://www.youtube.com/results?search_query=červená+sa+červená+ľudová'},
+      {title:'Morava, Morava', artist:'Dychová hudba', dur:'3:15', sp:'https://open.spotify.com/search/moravská+dychová+hudba', yt:'https://www.youtube.com/results?search_query=morava+morava+dychová'},
+      {title:'Kde je môj domov', artist:'Spevácky zbor', dur:'4:10', sp:'https://open.spotify.com/search/kde+je+môj+domov', yt:'https://www.youtube.com/results?search_query=kde+je+môj+domov+zbor'}
+    ],
+    cond_tag:'Kniha spomienok', cond_title:'Slová <em>blízkych</em>',
+    mod_title:'Moderovaný obsah', mod_desc:'Všetky príspevky sú pred zverejnením schválené rodinou. Nevhodný obsah je automaticky filtrovaný.',
+    conds:[
+      {init:'A', name:'Anna Kováčová', date:'8. apríla 2024', text:'„Ján bol pre nás všetkých vzorom. Jeho trpezlivosť a láskavosť ostanú navždy v našich srdciach."', candle:true},
+      {init:'M', name:'Milan Horváth', date:'9. apríla 2024', text:'„Otec, ďakujem za každé slovo múdrosti. Budem na teba myslieť každý deň."', candle:false},
+      {init:'Z', name:'Zuzana Novotná', date:'10. apríla 2024', text:'„Vyučoval ma 30 rokov. Bol to najlepší učiteľ, akého som kedy mala. Česť jeho pamiatke."', candle:true}
+    ], cond_candle:'Zapálená svieca',
+    form_title:'Zanechajte <em>spomienku</em>', label_name:'Vaše meno', label_photo:'Priložiť foto (voliteľne)',
+    upload:'Vybrať súbor', label_msg:'Vaša spomienka alebo slová útechy', placeholder_msg:'Napíšte pár slov...',
+    submit_btn:'Odoslať na schválenie →', candle_btn:'Zapáliť sviecu', candle_lit:'Svieca zapálená',
+    submitted:'Odoslané', form_note:'Váš príspevok bude zaslaný rodine na schválenie.',
+    filter_warn:'Príspevok obsahuje nevhodné slová a nemôže byť odoslaný.',
+    share_label:'QRemembr.me · Digitálne spomienky', share_link:'Zdieľať odkaz', share_qr:'QR kód'
+  },
+  hu: {
+    tagline:'Szeretett férj, apa és nagyapa',
+    nav:['Fényképek','Életrajz','Zene','Emlékek'],
+    gallery_tag:'Fényképek', gallery_title:'Emlékek <em>képekben</em>', gallery_count:'6 fénykép · Kattintson a megtekintéshez',
+    bio_tag:'Életrajz', bio_title:'Egy élet <em>története</em>',
+    bio:'Kovács István 1950. január 8-án született Budapesten, és egész életét a családjának és munkájának szentelte. Gépészmérnökként dolgozott, szerette a kertet és a klasszikus zenét.',
+    tl:['1950','1968','1973','1976','1978','2005','2024'],
+    tlt:['Születés','Érettségi','Mérnöki diploma','Házasság','Édesapa lett','Nyugdíjba vonult','Elhunyt'],
+    tld:['Budapest, Magyarország','Gépipari Szakközépiskola, Budapest','BME Gépészmérnöki Kar','Házasságot kötött Kovács Máriával','Megszületett fia, Péter','34 év gépészeti munkásság után','Budapest, a família körében'],
+    music_tag:'Kedvenc zenék', music_title:'Dallamok, amelyeket <em>szeretett</em>',
+    tracks:[
+      {title:'Himnusz', artist:'Erkel Ferenc', dur:'3:48', sp:'https://open.spotify.com/search/magyar+himnusz+erkel', yt:'https://www.youtube.com/results?search_query=magyar+himnusz+erkel+ferenc'},
+      {title:'Ég a kandalló', artist:'Máté Péter', dur:'4:05', sp:'https://open.spotify.com/search/Máté+Péter+ég+a+kandalló', yt:'https://www.youtube.com/results?search_query=Máté+Péter+ég+a+kandalló'},
+      {title:'Háry János Suite', artist:'Kodály Zoltán', dur:'32:10', sp:'https://open.spotify.com/search/kodály+háry+jános+suite', yt:'https://www.youtube.com/results?search_query=kodály+háry+jános+suite'},
+      {title:'Szózat', artist:'Egressy Béni', dur:'3:12', sp:'https://open.spotify.com/search/szózat+egressy', yt:'https://www.youtube.com/results?search_query=szózat+egressy+béni'}
+    ],
+    cond_tag:'Emlékkönyv', cond_title:'Szeretteink <em>szavai</em>',
+    mod_title:'Moderált tartalom', mod_desc:'Minden bejegyzést a család hagy jóvá közzététel előtt. A nem megfelelő tartalom automatikusan szűrve van.',
+    conds:[
+      {init:'M', name:'Kovács Mária', date:'2024. január 12.', text:'„István egész életében a legjobb férj és apa volt. Szeretete és bölcsessége örökre velünk marad."', candle:true},
+      {init:'P', name:'Kovács Péter', date:'2024. január 13.', text:'„Édesapám, köszönöm minden tanácsát és szeretetét. Minden nap rád gondolok."', candle:false},
+      {init:'N', name:'Nagy Erzsébet', date:'2024. január 14.', text:'„Istvánnal 30 évet dolgoztunk együtt. Példakép volt mindannyiunknak. Áldott legyen az emléke."', candle:true}
+    ], cond_candle:'Gyertya meggyújtva',
+    form_title:'Hagyjon <em>emléket</em>', label_name:'Az Ön neve', label_photo:'Fotó csatolása (opcionális)',
+    upload:'Fájl kiválasztása', label_msg:'Az Ön emléke vagy vigasztaló szavai', placeholder_msg:'Írjon néhány szót...',
+    submit_btn:'Küldés jóváhagyásra →', candle_btn:'Gyertyát gyújtani', candle_lit:'Gyertya meggyújtva',
+    submitted:'Elküldve', form_note:'Bejegyzése jóváhagyásra kerül a családhoz.',
+    filter_warn:'A bejegyzés nem megfelelő szavakat tartalmaz és nem küldhető el.',
+    share_label:'QRemembr.me · Digitális emlékek', share_link:'Link megosztása', share_qr:'QR kód'
+  },
+  ua: {
+    tagline:'Коханий чоловік, батько і дідусь',
+    nav:['Фотографії','Біографія','Музика','Спогади'],
+    gallery_tag:'Фотографії', gallery_title:'Спогади <em>в образах</em>', gallery_count:'6 фотографій · Натисніть для перегляду',
+    bio_tag:'Біографія', bio_title:'Історія <em>одного життя</em>',
+    bio:'Микола Коваленко народився 3 березня 1952 року в Одесі і все своє життя присвятив родині та морській справі. Був люблячим чоловіком, батьком і дідусем.',
+    tl:['1952','1970','1975','1978','1980','2007','2024'],
+    tlt:['Народження','Закінчив школу','Одруження','Став батьком','Капітан','Вийшов на пенсію','Відійшов'],
+    tld:['Одеса, Україна','Одеська морська школа','Одружився з Оленою Коваленко','Народився син Олексій','Капітан далекого плавання','Після 30 років морської служби','Одеса, оточений родиною'],
+    music_tag:'Улюблена музика', music_title:'Мелодії, які <em>він любив</em>',
+    tracks:[
+      {title:'Їхали козаки', artist:'Українська народна пісня', dur:'3:15', sp:'https://open.spotify.com/search/їхали+козаки+народна', yt:'https://www.youtube.com/results?search_query=їхали+козаки+народна+пісня'},
+      {title:'Ніч яка місячна', artist:'Микола Лисенко', dur:'4:02', sp:'https://open.spotify.com/search/ніч+яка+місячна+лисенко', yt:'https://www.youtube.com/results?search_query=ніч+яка+місячна+лисенко'},
+      {title:'Реве та стогне Дніпр широкий', artist:'Хорова капела', dur:'3:40', sp:'https://open.spotify.com/search/реве+та+стогне+дніпр', yt:'https://www.youtube.com/results?search_query=реве+та+стогне+дніпр+широкий'},
+      {title:'Місяць яснесенький', artist:'Народна пісня', dur:'2:55', sp:'https://open.spotify.com/search/місяць+яснесенький', yt:'https://www.youtube.com/results?search_query=місяць+яснесенький+народна'}
+    ],
+    cond_tag:'Книга спогадів', cond_title:'Слова <em>близьких</em>',
+    mod_title:'Модерований вміст', mod_desc:'Всі дописи перевіряються родиною перед публікацією. Неприйнятний вміст фільтрується автоматично.',
+    conds:[
+      {init:'О', name:'Олена Коваленко', date:'6 березня 2024', text:'«Миколо, ти був найкращим чоловіком і батьком. Твоя любов і турбота завжди будуть у наших серцях.»', candle:true},
+      {init:'А', name:'Олексій Коваленко', date:'7 березня 2024', text:'«Тату, дякую за все. За твої розповіді про море, за твою мудрість і безмежну любов до нас.»', candle:false},
+      {init:'Г', name:'Галина Петренко', date:'8 березня 2024', text:'«Микола Іванович — людина з великою душею. Пам\'ятатимемо його завжди.»', candle:true}
+    ], cond_candle:'Запалено свічку',
+    form_title:'Залиште <em>спогад</em>', label_name:'Ваше ім\'я', label_photo:'Додати фото (опціонально)',
+    upload:'Вибрати файл', label_msg:'Ваш спогад або слова підтримки', placeholder_msg:'Напишіть кілька слів...',
+    submit_btn:'Надіслати на схвалення →', candle_btn:'Запалити свічку', candle_lit:'Свічку запалено',
+    submitted:'Надіслано', form_note:'Ваш допис буде надіслано родині на схвалення.',
+    filter_warn:'Допис містить неприйнятні слова і не може бути надісланий.',
+    share_label:'QRemembr.me · Цифрова пам\'ять', share_link:'Поділитися посиланням', share_qr:'QR-код'
+  },
+  au: {
+    tagline:'Beloved husband, father and grandfather',
+    nav:['Photos','Biography','Music','Memories'],
+    gallery_tag:'Photos', gallery_title:'Memories <em>in pictures</em>', gallery_count:'6 photos · Click to view',
+    bio_tag:'Biography', bio_title:'The story of <em>a life</em>',
+    bio:'Robert Thompson was born on 14 July 1949 in Sydney and spent his life devoted to his family and his love of the ocean. A caring husband, father and grandfather. Forever in our hearts.',
+    tl:['1949','1967','1972','1975','1977','2004','2024'],
+    tlt:['Born','Graduated','University degree','Marriage','Became a father','Retired','Passed away'],
+    tld:['Sydney, Australia','Sydney Grammar School','University of Sydney, Engineering','Married Elizabeth Thompson','Son James was born','After 32 years in marine engineering','Sydney, surrounded by family'],
+    music_tag:'Favourite music', music_title:'Melodies he <em>loved</em>',
+    tracks:[
+      {title:'Waltzing Matilda', artist:'Traditional Australian', dur:'2:35', sp:'https://open.spotify.com/search/waltzing+matilda+traditional', yt:'https://www.youtube.com/results?search_query=waltzing+matilda+traditional'},
+      {title:'Advance Australia Fair', artist:'National Anthem', dur:'1:52', sp:'https://open.spotify.com/search/advance+australia+fair', yt:'https://www.youtube.com/results?search_query=advance+australia+fair'},
+      {title:'Symphony No. 9 — Ode to Joy', artist:'Ludwig van Beethoven', dur:'24:45', sp:'https://open.spotify.com/search/beethoven+symphony+9+ode+to+joy', yt:'https://www.youtube.com/results?search_query=beethoven+symphony+9+ode+to+joy'},
+      {title:'Let It Be', artist:'The Beatles', dur:'3:52', sp:'https://open.spotify.com/track/7iN1s7xHE4ifF5povM6A48', yt:'https://www.youtube.com/watch?v=QDYfEBY9NM4'}
+    ],
+    cond_tag:'Book of memories', cond_title:'Words from <em>loved ones</em>',
+    mod_title:'Moderated content', mod_desc:'All messages are approved by the family before publishing. Inappropriate content is automatically filtered.',
+    conds:[
+      {init:'E', name:'Elizabeth Thompson', date:'18 July 2024', text:'"Robert was the kindest, most loving man I have ever known. His warmth and wisdom will stay with us forever."', candle:true},
+      {init:'J', name:'James Thompson', date:'19 July 2024', text:'"Dad, thank you for teaching me to love the ocean and to always keep going. I carry your lessons every day."', candle:false},
+      {init:'M', name:'Margaret Collins', date:'20 July 2024', text:'"Robert and I worked together for 25 years. A true gentleman and a brilliant engineer. He will be deeply missed."', candle:true}
+    ], cond_candle:'Candle lit',
+    form_title:'Leave a <em>memory</em>', label_name:'Your name', label_photo:'Attach a photo (optional)',
+    upload:'Choose file', label_msg:'Your memory or words of comfort', placeholder_msg:'Write a few words...',
+    submit_btn:'Submit for approval →', candle_btn:'Light a candle', candle_lit:'Candle lit',
+    submitted:'Sent', form_note:'Your message will be sent to the family for approval.',
+    filter_warn:'Your message contains inappropriate words and cannot be submitted.',
+    share_label:'QRemembr.me · Digital Memories', share_link:'Share link', share_qr:'QR code'
+  }
+};
+
+function memGetT(key) {
+  var lang = document.documentElement.lang || 'cz';
+  return (memL[lang] && memL[lang][key]) || (memL.cz[key] || '');
+}
+
+function updateMemLang(lang) {
+  var d = memL[lang] || memL.cz;
+  var s = function(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; };
+  var st = function(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+  var sp = function(id, txt) { var el = document.getElementById(id); if (el) el.placeholder = txt; };
+
+  // nav
+  var navBtns = document.querySelectorAll('.mem-nav-btn');
+  d.nav.forEach(function(t,i){ if(navBtns[i]) navBtns[i].textContent = t; });
+
+  // tagline
+  st('mem-tagline', d.tagline);
+
+  // gallery
+  st('mem-gallery-tag', d.gallery_tag);
+  s('mem-gallery-title', d.gallery_title);
+  st('mem-gallery-count', d.gallery_count);
+
+  // bio
+  st('mem-bio-tag', d.bio_tag);
+  s('mem-bio-title', d.bio_title);
+  st('mem-bio-text', d.bio);
+  d.tl.forEach(function(yr,i){
+    var yi = document.querySelectorAll('.mem-tl-year')[i]; if(yi) yi.textContent = yr;
+  });
+  d.tlt.forEach(function(t,i){ s('tl'+(i+1)+'t', t); });
+  d.tld.forEach(function(t,i){ s('tl'+(i+1)+'d', t); });
+
+  // music
+  st('mem-music-tag', d.music_tag);
+  s('mem-music-title', d.music_title);
+  var tl = document.getElementById('mem-tracks-list');
+  if (tl && d.tracks) {
+    var playIcon = '<svg width="12" height="14" viewBox="0 0 12 14" fill="none"><path d="M2 1l9 6-9 6V1z" fill="rgba(201,168,76,0.6)"/></svg>';
+    var pauseIcon = '<svg width="12" height="14" viewBox="0 0 12 14" fill="none"><rect x="1" y="1" width="3" height="12" rx="1" fill="#c9a84c"/><rect x="8" y="1" width="3" height="12" rx="1" fill="#c9a84c"/></svg>';
+    tl.innerHTML = d.tracks.map(function(t, i) {
+      var playing = i === 0;
+      return '<div class="mem-track' + (playing ? ' playing' : '') + '" onclick="memPlayTrack(this)">' +
+        '<div class="mem-track-btn">' + (playing ? pauseIcon : playIcon) + '</div>' +
+        '<div class="mem-track-info">' +
+          '<div class="mem-track-title">' + t.title + '</div>' +
+          '<div class="mem-track-artist">' + t.artist + '</div>' +
+          '<div class="mem-track-bar"><div class="mem-track-progress"></div></div>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:6px;">' +
+          '<a href="' + t.sp + '" target="_blank" onclick="event.stopPropagation()" style="font-size:11px;color:rgba(201,168,76,0.5);border:1px solid rgba(201,168,76,0.2);padding:4px 8px;border-radius:2px;text-decoration:none;">Spotify</a>' +
+          '<a href="' + t.yt + '" target="_blank" onclick="event.stopPropagation()" style="font-size:11px;color:rgba(201,168,76,0.5);border:1px solid rgba(201,168,76,0.2);padding:4px 8px;border-radius:2px;text-decoration:none;">YouTube</a>' +
+          '<span class="mem-track-dur">' + t.dur + '</span>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  // condolences list
+  st('mem-cond-tag', d.cond_tag);
+  s('mem-cond-title', d.cond_title);
+  st('mem-mod-title', d.mod_title);
+  st('mem-mod-desc', d.mod_desc);
+  var cl = document.getElementById('mem-cond-list');
+  if (cl && d.conds) {
+    cl.innerHTML = d.conds.map(function(c) {
+      return '<div class="mem-condolence">' +
+        '<div class="mem-condolence-header">' +
+          '<div class="mem-avatar">' + c.init + '</div>' +
+          '<div><div class="mem-cond-name">' + c.name + '</div><div class="mem-cond-date">' + c.date + '</div></div>' +
+        '</div>' +
+        '<div class="mem-cond-text">' + c.text + '</div>' +
+        (c.candle ? '<div class="mem-cond-candle"><div class="mem-candle-icon"></div><span>' + d.cond_candle + '</span></div>' : '') +
+      '</div>';
+    }).join('');
+  }
+  s('mem-form-title', d.form_title);
+  st('mem-label-name', d.label_name);
+  st('mem-label-photo-btn', d.label_photo);
+  st('mem-upload-label', d.upload);
+  st('mem-label-msg', d.label_msg);
+  sp('mem-inp-msg', d.placeholder_msg);
+  var btn = document.getElementById('mem-btn-submit');
+  if (btn && !btn.disabled) btn.textContent = d.submit_btn;
+  var cbt = document.getElementById('mem-candle-btn-text');
+  if (cbt) cbt.textContent = candleLit ? d.candle_lit : d.candle_btn;
+  var fw = document.getElementById('mem-filter-warn');
+  if (fw) fw.innerHTML = '&#9888; ' + d.filter_warn;
+  var fn = document.querySelector('.mem-leave-form > p');
+  if (fn) fn.textContent = d.form_note;
+
+  // share
+  st('mem-share-label', d.share_label);
+  st('mem-share-link', d.share_link);
+  st('mem-share-qr', d.share_qr);
+}
+
+// Hook into main setLang — extend the existing function
+var _memOrigSetLang = setLang;
+setLang = function(lang) {
+  _memOrigSetLang(lang);
+  updateMemLang(lang);
+};
+
+function openDemo(e) {
+  if(e) e.preventDefault();
+  document.getElementById('demo-overlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+  // Sync language
+  var lang = document.documentElement.lang || 'cz';
+  var map = {cs:'cz', sk:'sk', hu:'hu', uk:'ua', en:'au'};
+  var demoLang = Object.keys(map).find(k => map[k] === lang) ? lang : 
+    Object.entries(map).find(([k,v]) => k === lang)?.[1] || lang;
+  // find which lang key matches
+  var activeLang = 'cz';
+  document.querySelectorAll('.lang-btn').forEach(b => { if(b.classList.contains('active')) activeLang = b.textContent.toLowerCase(); });
+  if(typeof setMemLang === 'function') setMemLang(activeLang);
+  document.getElementById('demo-overlay').scrollTop = 0;
+}
+
+function closeDemo(e) {
+  if(e) e.preventDefault();
+  document.getElementById('demo-overlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+
+// ── MEMORIAL DEMO SCRIPT ──
+
+// ── PROFANITY FILTER ──
+var BAD = ['kurva','píča','pica','hovno','debil','kokot','šukat','prdel','kretén','hajzl',
+  'zkurvysyn','píčus','picat','bastard','hnojs','čurat','blbec',
+  'bassza','fasz','pina','bazmeg','szar','kibaszott','rohadék','picsába',
+  'хуй','пизда','блядь','сука','мудак','пиздец','ёбаный','шльоха','шлюха','хуйня','залупа','піздець',
+  'fuck','shit','cunt','bitch','asshole','dick','cock','pussy','bastard'];
+function hasBad(t){ var l=t.toLowerCase().replace(/[0@]/g,'o').replace(/[1!]/g,'i'); return BAD.some(w=>l.includes(w)); }
+
+// ── DATA ──
+var D = {
+  cz: {
+    lang:'cs', dates:'1948 · Praha — 2024 · Praha', name:'Karel<br><em>Novák</em>',
+    tagline:'Milovaný manžel, otec a dědeček',
+    nav:['Fotografie','Životopis','Hudba','Vzpomínky'],
+    gallery_tag:'Fotografie', gallery_title:'Vzpomínky <em>v obrazech</em>',
+    gallery_count:'6 fotografií · Klikněte pro zobrazení',
+    caps:['Letní dovolená, 1982','Svatba, 1974','S vnoučaty, 2018','V zahradě, 2005','Rodinná fotografie, 1998','Narozeniny, 2010'],
+    bio_tag:'Životopis', bio_title:'Příběh <em>jednoho života</em>',
+    bio:'Karel Novák se narodil 12. března 1948 v Praze a celý svůj život zasvětil rodině a práci. Byl milujícím manželem, starostlivým otcem a šťastným dědečkem. Ve volném čase rád zahradničil a četl historické romány.',
+    tl:[['1948','Narození','Praha, Česká republika'],['1966','Maturita','Střední průmyslová škola strojní, Praha'],['1971','Inženýrský titul','ČVUT v Praze, Fakulta strojní'],['1974','Svatba','Sňatek s Marií Novákovou'],['1976','Otcem','Syn Tomáš, dcera Jana (1980)'],['2005','Důchod','Po 34 letech ve strojírenství'],['2024','Odchod','Praha, obklopen rodinou']],
+    music_tag:'Oblíbená hudba', music_title:'Melodie, které <em>miloval</em>',
+    tracks:[
+      {title:'Má vlast — Vltava', artist:'Bedřich Smetana', dur:'12:04', sp:'https://open.spotify.com/track/5kEKfMmjEFiGKfwjKJAjc9', yt:'https://www.youtube.com/watch?v=vOvXhyldUko'},
+      {title:'Novosvětská symfonie, 2. věta', artist:'Antonín Dvořák', dur:'11:42', sp:'https://open.spotify.com/track/6lRBEMRdFpHWpOzBGTrDWZ', yt:'https://www.youtube.com/watch?v=0I4sHjKFr_0'},
+      {title:'Měsíčku na nebi hlubokém', artist:'Dvořák — Rusalka', dur:'5:51', sp:'https://open.spotify.com/track/4hbGpUnFf0JRoFWCTQSaBu', yt:'https://www.youtube.com/watch?v=TFFVJ0oBFe0'},
+      {title:'Kde domov můj', artist:'František Škroup', dur:'2:03', sp:'https://open.spotify.com/track/0j5IezHpuFnaCXLF9xuEJD', yt:'https://www.youtube.com/watch?v=7Z8QEbOeH3I'}
+    ],
+    cond_tag:'Kniha vzpomínek', cond_title:'Slova <em>blízkých</em>',
+    mod_title:'Moderovaný obsah', mod_desc:'Všechny příspěvky jsou před zveřejněním schváleny rodinou.',
+    conds:[
+      {init:'M', name:'Marie Dvořáková', date:'14. března 2024', text:'"Karel byl vždy tím nejlaskavějším člověkem, jakého jsem znala. Jeho úsměv a moudrost budou chybět celé naší rodině."', candle:true},
+      {init:'P', name:'Petr Holub', date:'15. března 2024', text:'"Pracoval jsem s Karlem 20 let. Byl to nejlepší kolega, jakého si lze přát. Profesionál se zlatým srdcem."', candle:false},
+      {init:'L', name:'Lenka a Tomáš Novákovi', date:'16. března 2024', text:'"Dědo, díky za všechny příběhy a za to, že jsi nás naučil milovat přírodu. Budeme na tebe vzpomínat každý den."', candle:true}
+    ],
+    form_title:'Zanechte <em>vzpomínku</em>', label_name:'Vaše jméno', label_photo:'Přiložit foto (volitelně)',
+    upload:'Vybrat soubor', label_msg:'Vaše vzpomínka nebo slova útěchy', ph_msg:'Napište pár slov...',
+    btn_submit:'Odeslat ke schválení →', btn_candle:'Zapálit svíčku', lit_candle:'Svíčka zapálena',
+    submitted:'Odesláno', form_note:'Váš příspěvek bude zaslán rodině ke schválení. Po schválení bude zveřejněn.',
+    filter_warn:'Příspěvek obsahuje nevhodná slova a nemůže být odeslán.',
+    candle_label:'Svíčka zapálena', cond_candle:'Zapálena svíčka',
+    share_label:'QRemembr.me · Digitální vzpomínky', share_link:'Sdílet odkaz', share_qr:'QR kód',
+    foot:'© 2025 QRemembr.me · Digitální vzpomínky', demo_badge:'Demo ukázka'
+  },
+  sk: {
+    lang:'sk', dates:'1951 · Bratislava — 2024 · Bratislava', name:'Ján<br><em>Horváth</em>',
+    tagline:'Milovaný manžel, otec a starý otec',
+    nav:['Fotografie','Životopis','Hudba','Spomienky'],
+    gallery_tag:'Fotografie', gallery_title:'Spomienky <em>v obrazoch</em>',
+    gallery_count:'6 fotografií · Kliknite pre zobrazenie',
+    caps:['Letná dovolenka, 1983','Svadba, 1975','S vnúčatami, 2019','V záhrade, 2006','Rodinná fotografia, 1999','Narodeniny, 2011'],
+    bio_tag:'Životopis', bio_title:'Príbeh <em>jedného života</em>',
+    bio:'Ján Horváth sa narodil 5. apríla 1951 v Bratislave a celý život pracoval ako učiteľ. Bol milovaným otcom, starým otcom a priateľom. Vo voľnom čase rád čítal a pestoval záhradu.',
+    tl:[['1951','Narodenie','Bratislava, Slovensko'],['1969','Maturita','Gymnázium J. A. Komenského'],['1975','Sobáš','Sobáš s Annou Horváthovou'],['1979','Otcom','Narodila sa dcéra Eva'],['1982','Učiteľom roka','Ocenený za pedagogickú prácu'],['2006','Dôchodok','Po 35 rokoch vo vzdelávaní'],['2024','Odchod','Bratislava, obklopený rodinou']],
+    music_tag:'Obľúbená hudba', music_title:'Melódie, ktoré <em>miloval</em>',
+    tracks:[
+      {title:'Krúžok — Spievajte s nami', artist:'Ľudová pieseň', dur:'3:22', sp:'https://open.spotify.com/search/slovenská%20ľudová%20hudba', yt:'https://www.youtube.com/results?search_query=slovenská+ľudová+hudba'},
+      {title:'Kde je môj domov', artist:'Spevácky zbor', dur:'4:10', sp:'https://open.spotify.com/search/slovenská+klasická+hudba', yt:'https://www.youtube.com/results?search_query=slovenská+klasická+hudba'},
+      {title:'Tečie voda, tečie', artist:'Ľudová pieseň', dur:'2:48', sp:'https://open.spotify.com/search/slovenské+piesne', yt:'https://www.youtube.com/results?search_query=slovenské+ľudové+piesne'},
+      {title:'Morava, Morava', artist:'Dychová hudba', dur:'3:15', sp:'https://open.spotify.com/search/moravská+hudba', yt:'https://www.youtube.com/results?search_query=moravská+dychová+hudba'}
+    ],
+    cond_tag:'Kniha spomienok', cond_title:'Slová <em>blízkych</em>',
+    mod_title:'Moderovaný obsah', mod_desc:'Všetky príspevky sú pred zverejnením schválené rodinou.',
+    conds:[
+      {init:'A', name:'Anna Kováčová', date:'8. apríla 2024', text:'"Ján bol pre nás všetkých vzorom. Jeho trpezlivosť a láskavosť ostanú navždy v našich srdciach."', candle:true},
+      {init:'M', name:'Milan Horváth', date:'9. apríla 2024', text:'"Otec, ďakujem za každé slovo múdrosti. Budem na teba myslieť každý deň."', candle:false},
+      {init:'Z', name:'Zuzana Novotná', date:'10. apríla 2024', text:'"Vyučoval ma 30 rokov. Bol to najlepší učiteľ, akého som kedy mala. Česť jeho pamiatke."', candle:true}
+    ],
+    form_title:'Zanechajte <em>spomienku</em>', label_name:'Vaše meno', label_photo:'Priložiť foto (voliteľne)',
+    upload:'Vybrať súbor', label_msg:'Vaša spomienka alebo slová útechy', ph_msg:'Napíšte pár slov...',
+    btn_submit:'Odoslať na schválenie →', btn_candle:'Zapáliť sviecu', lit_candle:'Svieca zapálená',
+    submitted:'Odoslané', form_note:'Váš príspevok bude zaslaný rodine na schválenie.',
+    filter_warn:'Príspevok obsahuje nevhodné slová a nemôže byť odoslaný.',
+    candle_label:'Svieca zapálená', cond_candle:'Zapálená svieca',
+    share_label:'QRemembr.me · Digitálne spomienky', share_link:'Zdieľať odkaz', share_qr:'QR kód',
+    foot:'© 2025 QRemembr.me · Digitálne spomienky', demo_badge:'Demo ukážka'
+  },
+  hu: {
+    lang:'hu', dates:'1950 · Budapest — 2024 · Budapest', name:'Kovács<br><em>István</em>',
+    tagline:'Szeretett férj, apa és nagyapa',
+    nav:['Fényképek','Életrajz','Zene','Emlékek'],
+    gallery_tag:'Fényképek', gallery_title:'Emlékek <em>képekben</em>',
+    gallery_count:'6 fénykép · Kattintson a megtekintéshez',
+    caps:['Nyári vakáció, 1982','Esküvő, 1976','Az unokákkal, 2018','A kertben, 2005','Családi kép, 1998','Születésnap, 2010'],
+    bio_tag:'Életrajz', bio_title:'Egy élet <em>története</em>',
+    bio:'Kovács István 1950. január 8-án született Budapesten, és egész életét a családjának és munkájának szentelte. Gépészmérnökként dolgozott, szerette a kertet és a klasszikus zenét.',
+    tl:[['1950','Születés','Budapest, Magyarország'],['1968','Érettségi','Gépipari Szakközépiskola'],['1973','Mérnöki diploma','BME Gépészmérnöki Kar'],['1976','Házasság','Kovács Máriával kötött házasságot'],['1978','Édesapa','Megszületett fia, Péter'],['2005','Nyugdíj','34 év gépészeti munka után'],['2024','Elhunyt','Budapest, a família körében']],
+    music_tag:'Kedvenc zenék', music_title:'Dallamok, amelyeket <em>szeretett</em>',
+    tracks:[
+      {title:'Himnusz', artist:'Erkel Ferenc', dur:'3:48', sp:'https://open.spotify.com/search/magyar+himnusz', yt:'https://www.youtube.com/results?search_query=magyar+himnusz+erkel'},
+      {title:'Szózat', artist:'Egressy Béni', dur:'3:12', sp:'https://open.spotify.com/search/szózat+magyar', yt:'https://www.youtube.com/results?search_query=szózat+egressy'},
+      {title:'Ég a kandalló', artist:'Máté Péter', dur:'4:05', sp:'https://open.spotify.com/search/Máté+Péter', yt:'https://www.youtube.com/results?search_query=Máté+Péter+ég+a+kandalló'},
+      {title:'Kodály — Háry János Suite', artist:'Kodály Zoltán', dur:'32:10', sp:'https://open.spotify.com/search/kodály+háry+jános', yt:'https://www.youtube.com/results?search_query=kodály+háry+jános'}
+    ],
+    cond_tag:'Emlékkönyv', cond_title:'Szeretteink <em>szavai</em>',
+    mod_title:'Moderált tartalom', mod_desc:'Minden bejegyzést a család hagy jóvá közzététel előtt.',
+    conds:[
+      {init:'M', name:'Kovács Mária', date:'2024. január 12.', text:'"István egész életében a legjobb férj és apa volt. Szeretete és bölcsessége örökre velünk marad."', candle:true},
+      {init:'P', name:'Kovács Péter', date:'2024. január 13.', text:'"Édesapám, köszönöm minden tanácsát és szeretetét. Minden nap rád gondolok."', candle:false},
+      {init:'N', name:'Nagy Erzsébet', date:'2024. január 14.', text:'"Istvánnal 30 évet dolgoztunk együtt. Példakép volt mindannyiunknak. Áldott legyen az emléke."', candle:true}
+    ],
+    form_title:'Hagyjon <em>emléket</em>', label_name:'Az Ön neve', label_photo:'Fotó csatolása (opcionális)',
+    upload:'Fájl kiválasztása', label_msg:'Az Ön emléke vagy vigasztaló szavai', ph_msg:'Írjon néhány szót...',
+    btn_submit:'Küldés jóváhagyásra →', btn_candle:'Gyertyát gyújtani', lit_candle:'Gyertya meggyújtva',
+    submitted:'Elküldve', form_note:'Bejegyzése jóváhagyásra kerül a család által.',
+    filter_warn:'A bejegyzés nem megfelelő szavakat tartalmaz és nem küldhető el.',
+    candle_label:'Gyertya meggyújtva', cond_candle:'Gyertya meggyújtva',
+    share_label:'QRemembr.me · Digitális emlékek', share_link:'Link megosztása', share_qr:'QR kód',
+    foot:'© 2025 QRemembr.me · Digitális emlékek', demo_badge:'Demo bemutató'
+  },
+  ua: {
+    lang:'uk', dates:'1952 · Одеса — 2024 · Одеса', name:'Микола<br><em>Коваленко</em>',
+    tagline:'Коханий чоловік, батько і дідусь',
+    nav:['Фотографії','Біографія','Музика','Спогади'],
+    gallery_tag:'Фотографії', gallery_title:'Спогади <em>в образах</em>',
+    gallery_count:'6 фотографій · Натисніть для перегляду',
+    caps:['Літня відпустка, 1983','Весілля, 1978','З онуками, 2019','У садку, 2006','Сімейне фото, 1999','День народження, 2012'],
+    bio_tag:'Біографія', bio_title:'Історія <em>одного життя</em>',
+    bio:'Микола Коваленко народився 3 березня 1952 року в Одесі і все своє життя присвятив родині та морській справі. Був люблячим чоловіком, батьком і дідусем.',
+    tl:[['1952','Народження','Одеса, Україна'],['1970','Школа','Одеська морська школа'],['1975','Одруження','Одружився з Оленою Коваленко'],['1978','Батьком','Народився син Олексій'],['1985','Капітан','Капітан далекого плавання'],['2007','Пенсія','Після 30 років морської служби'],['2024','Відійшов','Одеса, оточений родиною']],
+    music_tag:'Улюблена музика', music_title:'Мелодії, які <em>він любив</em>',
+    tracks:[
+      {title:'Їхали козаки', artist:'Українська народна пісня', dur:'3:15', sp:'https://open.spotify.com/search/українська+народна+музика', yt:'https://www.youtube.com/results?search_query=їхали+козаки+народна'},
+      {title:'Ніч яка місячна', artist:'Микола Лисенко', dur:'4:02', sp:'https://open.spotify.com/search/Лисенко+ніч+яка+місячна', yt:'https://www.youtube.com/results?search_query=ніч+яка+місячна+лисенко'},
+      {title:'Місяць яснесенький', artist:'Народна пісня', dur:'2:55', sp:'https://open.spotify.com/search/місяць+яснесенький', yt:'https://www.youtube.com/results?search_query=місяць+яснесенький+народна'},
+      {title:'Реве та стогне Дніпр широкий', artist:'Хорова капела', dur:'3:40', sp:'https://open.spotify.com/search/реве+та+стогне+дніпр', yt:'https://www.youtube.com/results?search_query=реве+та+стогне+дніпр+широкий'}
+    ],
+    cond_tag:'Книга спогадів', cond_title:'Слова <em>близьких</em>',
+    mod_title:'Модерований вміст', mod_desc:'Всі дописи перевіряються родиною перед публікацією.',
+    conds:[
+      {init:'О', name:'Олена Коваленко', date:'6 березня 2024', text:'"Миколо, ти був найкращим чоловіком і батьком. Твоя любов і турбота завжди будуть у наших серцях."', candle:true},
+      {init:'А', name:'Олексій Коваленко', date:'7 березня 2024', text:'"Тату, дякую за все. За твої розповіді про море, за твою мудрість і безмежну любов до нас."', candle:false},
+      {init:'Г', name:'Галина Петренко', date:'8 березня 2024', text:'"Микола Іванович — людина з великою душею. Пам\'ятатимемо його завжди."', candle:true}
+    ],
+    form_title:'Залиште <em>спогад</em>', label_name:'Ваше ім\'я', label_photo:'Додати фото (опціонально)',
+    upload:'Вибрати файл', label_msg:'Ваш спогад або слова підтримки', ph_msg:'Напишіть кілька слів...',
+    btn_submit:'Надіслати на схвалення →', btn_candle:'Запалити свічку', lit_candle:'Свічку запалено',
+    submitted:'Надіслано', form_note:'Ваш допис буде надіслано родині на схвалення.',
+    filter_warn:'Допис містить неприйнятні слова і не може бути надісланий.',
+    candle_label:'Свічку запалено', cond_candle:'Запалено свічку',
+    share_label:'QRemembr.me · Цифрова пам\'ять', share_link:'Поділитися посиланням', share_qr:'QR-код',
+    foot:'© 2025 QRemembr.me · Цифрова пам\'ять', demo_badge:'Демо-версія'
+  },
+  au: {
+    lang:'en', dates:'1949 · Sydney — 2024 · Sydney', name:'Robert<br><em>Thompson</em>',
+    tagline:'Beloved husband, father and grandfather',
+    nav:['Photos','Biography','Music','Memories'],
+    gallery_tag:'Photos', gallery_title:'Memories <em>in pictures</em>',
+    gallery_count:'6 photos · Click to view',
+    caps:['Summer holiday, 1982','Wedding day, 1975','With grandchildren, 2018','In the garden, 2005','Family photo, 1998','Birthday, 2010'],
+    bio_tag:'Biography', bio_title:'The story of <em>a life</em>',
+    bio:'Robert Thompson was born on 14 July 1949 in Sydney and spent his life devoted to his family and his love of the ocean. A caring husband, father and grandfather. Forever in our hearts.',
+    tl:[['1949','Born','Sydney, Australia'],['1967','Graduated','Sydney Grammar School'],['1972','University','University of Sydney, Engineering'],['1975','Married','Married Elizabeth Thompson'],['1977','Father','Son James was born'],['2004','Retired','After 32 years in marine engineering'],['2024','Passed away','Sydney, surrounded by family']],
+    music_tag:'Favourite music', music_title:'Melodies he <em>loved</em>',
+    tracks:[
+      {title:'Advance Australia Fair', artist:'National Anthem', dur:'1:52', sp:'https://open.spotify.com/search/advance+australia+fair', yt:'https://www.youtube.com/results?search_query=advance+australia+fair'},
+      {title:'Waltzing Matilda', artist:'Traditional Australian', dur:'2:35', sp:'https://open.spotify.com/search/waltzing+matilda', yt:'https://www.youtube.com/results?search_query=waltzing+matilda+traditional'},
+      {title:'Symphony No. 9 "Ode to Joy"', artist:'Ludwig van Beethoven', dur:'24:45', sp:'https://open.spotify.com/search/beethoven+symphony+9+ode+to+joy', yt:'https://www.youtube.com/results?search_query=beethoven+symphony+9+ode+to+joy'},
+      {title:'The Beatles — Let It Be', artist:'The Beatles', dur:'3:52', sp:'https://open.spotify.com/track/7iN1s7xHE4ifF5povM6A48', yt:'https://www.youtube.com/watch?v=QDYfEBY9NM4'}
+    ],
+    cond_tag:'Book of memories', cond_title:'Words from <em>loved ones</em>',
+    mod_title:'Moderated content', mod_desc:'All messages are approved by the family before publishing.',
+    conds:[
+      {init:'E', name:'Elizabeth Thompson', date:'18 July 2024', text:'"Robert was the kindest, most loving man I have ever known. His warmth and wisdom will stay with us forever."', candle:true},
+      {init:'J', name:'James Thompson', date:'19 July 2024', text:'"Dad, thank you for teaching me to love the ocean and to always keep going. I carry your lessons every day."', candle:false},
+      {init:'M', name:'Margaret Collins', date:'20 July 2024', text:'"Robert and I worked together for 25 years. A true gentleman and a brilliant engineer. He will be deeply missed."', candle:true}
+    ],
+    form_title:'Leave a <em>memory</em>', label_name:'Your name', label_photo:'Attach a photo (optional)',
+    upload:'Choose file', label_msg:'Your memory or words of comfort', ph_msg:'Write a few words...',
+    btn_submit:'Submit for approval →', btn_candle:'Light a candle', lit_candle:'Candle lit',
+    submitted:'Sent', form_note:'Your message will be sent to the family for approval and published once approved.',
+    filter_warn:'Your message contains inappropriate words and cannot be submitted.',
+    candle_label:'Candle lit', cond_candle:'Candle lit',
+    share_label:'QRemembr.me · Digital Memories', share_link:'Share link', share_qr:'QR code',
+    foot:'© 2025 QRemembr.me · Digital Memories', demo_badge:'Demo'
+  }
+};
+
+var currentLang = 'cz';
+var candleLit = false;
+
+function getLang(k){ return D[currentLang][k] || ''; }
+
+function setMemLang(lang) {
+  currentLang = lang;
+  var d = D[lang];
+  document.documentElement.lang = d.lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent === lang.toUpperCase()));
+
+  // hero
+  set('m-dates', d.dates);
+  setH('m-name', d.name);
+  set('m-tagline', d.tagline);
+
+  // sticky nav
+  ['nav-photos','nav-bio','nav-music','nav-cond'].forEach((id,i) => {
+    var el = document.getElementById(id);
+    if(el) el.textContent = d.nav[i];
+  });
+
+  // gallery
+  set('m-gallery-tag', d.gallery_tag);
+  setH('m-gallery-title', d.gallery_title);
+  set('m-gallery-count', d.gallery_count);
+  document.querySelectorAll('[id^="cap"]').forEach((el,i) => { if(d.caps[i]) el.textContent = d.caps[i]; });
+
+  // bio
+  set('m-bio-tag', d.bio_tag);
+  setH('m-bio-title', d.bio_title);
+  set('m-bio', d.bio);
+
+  // timeline
+  var tl = document.getElementById('m-timeline');
+  if(tl) {
+    tl.innerHTML = d.tl.map(([yr,title,desc]) =>
+      `<div class="mem-tl-item"><div class="mem-tl-year">${yr}</div><div><div class="mem-tl-title">${title}</div><div class="mem-tl-desc">${desc}</div></div></div>`
+    ).join('');
+  }
+
+  // music
+  set('m-music-tag', d.music_tag);
+  setH('m-music-title', d.music_title);
+  var tr = document.getElementById('m-tracks');
+  if(tr) {
+    tr.innerHTML = d.tracks.map((t,i) => `
+      <div class="mem-track${i===0?' playing':''}" onclick="memPlay(this)">
+        <div class="mem-track-btn">${i===0?pauseIcon():playIcon()}</div>
+        <div class="mem-track-info">
+          <div class="mem-track-title">${t.title}</div>
+          <div class="mem-track-artist">${t.artist}</div>
+          <div class="mem-track-bar"><div class="mem-track-progress"></div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <a href="${t.sp}" target="_blank" onclick="event.stopPropagation()" class="mem-track-link">Spotify</a>
+          <a href="${t.yt}" target="_blank" onclick="event.stopPropagation()" class="mem-track-link">YouTube</a>
+          <span class="mem-track-dur">${t.dur}</span>
+        </div>
+      </div>`).join('');
+  }
+
+  // condolences
+  set('m-cond-tag', d.cond_tag);
+  setH('m-cond-title', d.cond_title);
+  set('m-mod-title', d.mod_title);
+  set('m-mod-desc', d.mod_desc);
+  var cl = document.getElementById('m-cond-list');
+  if(cl) {
+    cl.innerHTML = d.conds.map(c => `
+      <div class="mem-condolence">
+        <div class="mem-cond-header"><div class="mem-avatar">${c.init}</div><div><div class="mem-cond-name">${c.name}</div><div class="mem-cond-date">${c.date}</div></div></div>
+        <div class="mem-cond-text">${c.text}</div>
+        ${c.candle ? `<div class="mem-cond-candle"><div class="candle-mini"></div><span>${d.cond_candle}</span></div>` : ''}
+      </div>`).join('');
+  }
+
+  // form
+  setH('m-form-title', d.form_title);
+  set('m-label-name', d.label_name);
+  set('m-label-photo', d.label_photo);
+  set('m-upload-label', d.upload);
+  set('m-label-msg', d.label_msg);
+  var inp = document.getElementById('m-inp-msg'); if(inp) inp.placeholder = d.ph_msg;
+  var inpn = document.getElementById('m-inp-name'); if(inpn) inpn.placeholder = namePlaceholder(lang);
+  var sb = document.getElementById('m-btn-submit');
+  if(sb && !sb.disabled) sb.textContent = d.btn_submit;
+  var ct = document.getElementById('m-candle-text');
+  if(ct) ct.textContent = candleLit ? d.lit_candle : d.btn_candle;
+  set('m-warn-text', d.filter_warn);
+  set('m-form-note', d.form_note);
+
+  // share / footer
+  set('m-share-label', d.share_label);
+  set('m-share-link-text', d.share_link);
+  set('m-share-qr-text', d.share_qr);
+  set('m-foot-copy', d.foot);
+  set('demo-badge', d.demo_badge);
+
+  // back button
+  var backLabels = {cz:'Zpět',sk:'Späť',hu:'Vissza',ua:'Назад',au:'Back'};
+  set('nav-back-label', backLabels[lang] || 'Back');
+}
+
+function namePlaceholder(l){ return {cz:'Jan Novák',sk:'Ján Horváth',hu:'Kovács István',ua:'Олексій Шевченко',au:'James Thompson'}[l]||''; }
+function set(id,t){ var e=document.getElementById(id); if(e) e.textContent=t; }
+function setH(id,h){ var e=document.getElementById(id); if(e) e.innerHTML=h; }
+function playIcon(){ return '<svg width="11" height="13" viewBox="0 0 12 14" fill="none"><path d="M2 1l9 6-9 6V1z" fill="rgba(201,168,76,0.6)"/></svg>'; }
+function pauseIcon(){ return '<svg width="11" height="13" viewBox="0 0 12 14" fill="none"><rect x="1" y="1" width="3" height="12" rx="1" fill="#c9a84c"/><rect x="8" y="1" width="3" height="12" rx="1" fill="#c9a84c"/></svg>'; }
+
+function memPlay(el) {
+  document.querySelectorAll('.mem-track').forEach(t => {
+    t.classList.remove('playing');
+    t.querySelector('.mem-track-btn').innerHTML = playIcon();
+  });
+  el.classList.add('playing');
+  el.querySelector('.mem-track-btn').innerHTML = pauseIcon();
+  var bar = el.querySelector('.mem-track-progress');
+  if(bar){ bar.style.animation='none'; bar.offsetHeight; bar.style.animation=''; }
+}
+
+function memScroll(id, btn) {
+  document.querySelectorAll('.mem-nav-btn').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  var el = document.getElementById(id);
+  if(el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function memCandle(btn) {
+  candleLit = !candleLit;
+  btn.classList.toggle('lit', candleLit);
+  document.getElementById('m-candle-text').textContent = candleLit ? getLang('lit_candle') : getLang('btn_candle');
+}
+
+function memSubmit() {
+  var name = document.getElementById('m-inp-name').value.trim();
+  var msg  = document.getElementById('m-inp-msg').value.trim();
+  var warn = document.getElementById('m-filter-warn');
+  warn.style.display = 'none';
+  var highlight = el => { el.style.borderColor='rgba(201,100,76,0.7)'; setTimeout(()=>el.style.borderColor='',2000); };
+  if(!name) highlight(document.getElementById('m-inp-name'));
+  if(!msg)  highlight(document.getElementById('m-inp-msg'));
+  if(!name || !msg) return;
+  if(hasBad(name) || hasBad(msg)) { warn.style.display='block'; return; }
+  var btn = document.getElementById('m-btn-submit');
+  btn.disabled = true;
+  btn.textContent = '✓ ' + getLang('submitted');
+  btn.style.background = 'rgba(201,168,76,0.15)';
+  btn.style.color = '#c9a84c';
+  document.getElementById('m-inp-name').value = '';
+  document.getElementById('m-inp-msg').value = '';
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(window.location.href).catch(()=>{});
+  var btn = document.getElementById('m-share-link');
+  var orig = btn.innerHTML;
+  btn.innerHTML = '✓ ' + getLang('share_link');
+  setTimeout(() => btn.innerHTML = orig, 2000);
+}
+
+// init
+setMemLang('cz');
+
+</script>
+
+<!-- ══ DEMO OVERLAY ══ -->
+<div id="demo-overlay">
+<nav>
+  <a href="#" onclick="closeDemo(event)" class="nav-back-btn" id="nav-back-btn" title="Назад">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span id="nav-back-label">Zpět</span>
+  </a>
+  <a href="#" class="nav-logo">QRemembr<span>.me</span></a>
+  <div class="nav-right">
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setMemLang('cz')">CZ</button>
+      <button class="lang-btn" onclick="setMemLang('sk')">SK</button>
+      <button class="lang-btn" onclick="setMemLang('hu')">HU</button>
+      <button class="lang-btn" onclick="setMemLang('ua')">UA</button>
+      <button class="lang-btn" onclick="setMemLang('au')">AU</button>
+    </div>
+    <div class="nav-demo-badge" id="demo-badge">Demo</div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="mem-hero">
+  <div class="mem-hero-bg"></div>
+  <div class="mem-candle-wrap"><div class="mem-candle"></div></div>
+  <div class="mem-dates" id="m-dates">1948 · Praha — 2024 · Praha</div>
+  <div class="mem-name" id="m-name">Karel<br><em>Novák</em></div>
+  <div class="mem-tagline" id="m-tagline">Milovaný manžel, otec a dědeček</div>
+  <div class="mem-scroll-hint">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+</section>
+
+<!-- STICKY NAV -->
+<div class="mem-sticky-nav">
+  <button class="mem-nav-btn active" id="nav-photos" onclick="memScroll('sec-gallery',this)">Fotografie</button>
+  <button class="mem-nav-btn" id="nav-bio" onclick="memScroll('sec-bio',this)">Životopis</button>
+  <button class="mem-nav-btn" id="nav-music" onclick="memScroll('sec-music',this)">Hudba</button>
+  <button class="mem-nav-btn" id="nav-cond" onclick="memScroll('sec-cond',this)">Vzpomínky</button>
+</div>
+
+<!-- GALLERY -->
+<div id="sec-gallery">
+  <div class="mem-section">
+    <div class="mem-section-tag" id="m-gallery-tag">Fotografie</div>
+    <div class="mem-section-title" id="m-gallery-title">Vzpomínky <em>v obrazech</em></div>
+    <div class="mem-gallery">
+      <div class="mem-gallery-big mem-photo mem-img-1" style="height:320px;" onclick="this.style.opacity='0.7';setTimeout(()=>this.style.opacity='',200)">
+        <div class="mem-photo-inner"><svg width="72" height="72" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="28" r="16" fill="white"/><path d="M8 72c0-17.7 14.3-32 32-32s32 14.3 32 32" fill="white"/></svg></div>
+        <div class="mem-photo-overlay"><span class="mem-photo-caption" id="cap1">Letní dovolená, 1982</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <div class="mem-photo mem-img-2" style="height:158px;">
+          <div class="mem-photo-inner"><svg width="48" height="48" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="28" r="16" fill="white"/><path d="M8 72c0-17.7 14.3-32 32-32s32 14.3 32 32" fill="white"/></svg></div>
+          <div class="mem-photo-overlay"><span class="mem-photo-caption" id="cap2">Svatba, 1974</span></div>
+        </div>
+        <div class="mem-photo mem-img-3" style="height:158px;">
+          <div class="mem-photo-inner"><svg width="48" height="48" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="28" r="16" fill="white"/><path d="M8 72c0-17.7 14.3-32 32-32s32 14.3 32 32" fill="white"/></svg></div>
+          <div class="mem-photo-overlay"><span class="mem-photo-caption" id="cap3">S vnoučaty, 2018</span></div>
+        </div>
+      </div>
+      <div class="mem-photo mem-img-4" style="aspect-ratio:1;">
+        <div class="mem-photo-inner"><svg width="48" height="48" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="28" r="16" fill="white"/><path d="M8 72c0-17.7 14.3-32 32-32s32 14.3 32 32" fill="white"/></svg></div>
+        <div class="mem-photo-overlay"><span class="mem-photo-caption" id="cap4">V zahradě, 2005</span></div>
+      </div>
+      <div class="mem-photo mem-img-5" style="aspect-ratio:1;">
+        <div class="mem-photo-inner"><svg width="48" height="48" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="28" r="16" fill="white"/><path d="M8 72c0-17.7 14.3-32 32-32s32 14.3 32 32" fill="white"/></svg></div>
+        <div class="mem-photo-overlay"><span class="mem-photo-caption" id="cap5">Rodinná fotografie, 1998</span></div>
+      </div>
+      <div class="mem-photo mem-img-6" style="aspect-ratio:1;">
+        <div class="mem-photo-inner"><svg width="48" height="48" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="28" r="16" fill="white"/><path d="M8 72c0-17.7 14.3-32 32-32s32 14.3 32 32" fill="white"/></svg></div>
+        <div class="mem-photo-overlay"><span class="mem-photo-caption" id="cap6">Narozeniny, 2010</span></div>
+      </div>
+    </div>
+    <div class="mem-gallery-count" id="m-gallery-count">6 fotografií · Klikněte pro zobrazení</div>
+  </div>
+</div>
+
+<!-- BIO -->
+<div id="sec-bio" style="border-top:1px solid rgba(201,168,76,0.08);">
+  <div class="mem-section">
+    <div class="mem-section-tag" id="m-bio-tag">Životopis</div>
+    <div class="mem-section-title" id="m-bio-title">Příběh <em>jednoho života</em></div>
+    <p class="mem-bio-text" id="m-bio">Karel Novák se narodil 12. března 1948 v Praze a celý svůj život zasvětil rodině a práci. Byl milujícím manželem, starostlivým otcem a šťastným dědečkem. Ve volném čase rád zahradničil a četl historické romány.</p>
+    <div class="mem-timeline" id="m-timeline"></div>
+  </div>
+</div>
+
+<!-- MUSIC -->
+<div id="sec-music" style="border-top:1px solid rgba(201,168,76,0.08);">
+  <div class="mem-section">
+    <div class="mem-section-tag" id="m-music-tag">Oblíbená hudba</div>
+    <div class="mem-section-title" id="m-music-title">Melodie, které <em>miloval</em></div>
+    <div class="mem-tracks" id="m-tracks"></div>
+  </div>
+</div>
+
+<!-- CONDOLENCES -->
+<div id="sec-cond" style="border-top:1px solid rgba(201,168,76,0.08);">
+  <div class="mem-section">
+    <div class="mem-section-tag" id="m-cond-tag">Kniha vzpomínek</div>
+    <div class="mem-section-title" id="m-cond-title">Slova <em>blízkých</em></div>
+
+    <div class="mem-mod-notice">
+      <div class="mem-mod-icon">&#9670;</div>
+      <div><div class="mem-mod-title" id="m-mod-title">Moderovaný obsah</div><div class="mem-mod-desc" id="m-mod-desc">Všechny příspěvky jsou před zveřejněním schváleny rodinou.</div></div>
+    </div>
+
+    <div class="mem-cond-list" id="m-cond-list"></div>
+
+    <div class="mem-leave-form">
+      <div class="mem-leave-title" id="m-form-title">Zanechte <em>vzpomínku</em></div>
+      <div class="mem-form-row">
+        <div class="mem-form-field">
+          <label class="mem-label" id="m-label-name">Vaše jméno</label>
+          <input class="mem-input" id="m-inp-name" type="text" placeholder="Jan Novák">
+        </div>
+        <div class="mem-form-field">
+          <label class="mem-label" id="m-label-photo">Přiložit foto (volitelně)</label>
+          <button class="mem-upload-btn" onclick="document.getElementById('m-file').click()">
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M4 4l3-3 3 3M1 11h12v2H1z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span id="m-upload-label">Vybrat soubor</span>
+          </button>
+          <input type="file" id="m-file" style="display:none" accept="image/*" onchange="document.getElementById('m-upload-label').textContent=this.files[0]?this.files[0].name:getLang('upload')">
+        </div>
+      </div>
+      <div class="mem-form-field" style="margin-bottom:0;">
+        <label class="mem-label" id="m-label-msg">Vaše vzpomínka nebo slova útěchy</label>
+        <textarea class="mem-input mem-textarea" id="m-inp-msg" placeholder="Napište pár slov..."></textarea>
+        <div class="mem-filter-warn" id="m-filter-warn">&#9888; <span id="m-warn-text">Příspěvek obsahuje nevhodná slova.</span></div>
+      </div>
+      <div class="mem-form-actions">
+        <button class="mem-btn-submit" id="m-btn-submit" onclick="memSubmit()">Odeslat ke schválení →</button>
+        <button class="mem-btn-candle" id="m-btn-candle" onclick="memCandle(this)">
+          <div class="candle-mini"></div>
+          <span id="m-candle-text">Zapálit svíčku</span>
+        </button>
+      </div>
+      <p class="mem-form-note" id="m-form-note">Váš příspěvek bude zaslán rodině ke schválení. Po schválení bude zveřejněn.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE -->
+<div class="mem-share">
+  <div class="mem-share-left" id="m-share-label">QRemembr.me · Digitální vzpomínky</div>
+  <div class="mem-share-btns">
+    <button class="mem-share-btn" id="m-share-link" onclick="copyLink()">&#10697; <span id="m-share-link-text">Sdílet odkaz</span></button>
+    <button class="mem-share-btn" id="m-share-qr">&#9641; <span id="m-share-qr-text">QR kód</span></button>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-logo"><span class="q-char">Q</span>Remembr<span>.me</span></div>
+  <div class="foot-copy" id="m-foot-copy">© 2025 QRemembr.me · Digitální vzpomínky</div>
+</footer>
+</div>
+
+</body>
+</html>
